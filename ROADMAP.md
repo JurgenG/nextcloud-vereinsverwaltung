@@ -27,7 +27,8 @@ Stand: Version 1.27.2. Die Reihenfolge ist keine Zusage, sondern die aktuelle Ab
 
 ## Als Nächstes
 
-- Wünsche aus den Issues; derzeit nichts Größeres offen.
+- Umstieg auf TCPDF 7 für den PDF-Export (TCPDF 6 hat einen Sicherheitshinweis, der die App nicht betrifft, aber in `composer.json` ausgenommen werden musste).
+- Wünsche aus den Issues.
 
 ## Ideen ohne Termin
 
