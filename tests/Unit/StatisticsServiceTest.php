@@ -5,6 +5,7 @@
  */
 namespace OCA\Verein\Tests\Unit;
 
+use OCA\Verein\Db\Fee;
 use OCA\Verein\Db\FeeMapper;
 use OCA\Verein\Db\Member;
 use OCA\Verein\Db\MemberMapper;
@@ -62,5 +63,43 @@ class StatisticsServiceTest extends TestCase {
         $this->assertSame(6, $stats['total']);
         $this->assertSame(4, $stats['active'], 'the dashboard shows the members that are not former, like the member list');
         $this->assertSame(1, $stats['newThisMonth'], 'joined this month - not: entered into the app this month');
+    }
+
+    private function fee(string $status, string $amount, string $due): Fee {
+        $f = new Fee();
+        $f->setStatus($status);
+        $f->setAmount($amount);
+        $f->setDueDate($due);
+        return $f;
+    }
+
+    /** #79: fees are created as "open"; the dashboard counted only "pending" and showed 0 open fees. */
+    public function testOpenFeesAreCountedAndCancelledOnesIgnored(): void {
+        $fees = $this->createMock(FeeMapper::class);
+        $fees->method('findByClub')->willReturn([
+            $this->fee('open', '30.00', '2027-03-31'),     // open, not due yet
+            $this->fee('open', '30.00', '2026-09-15'),     // due today: not overdue yet, not due
+            $this->fee('open', '30.00', '2026-09-14'),     // due since yesterday
+            $this->fee('pending', '10.00', '2026-01-01'),  // name used by older versions
+            $this->fee('overdue', '30.00', '2025-03-31'),
+            $this->fee('paid', '30.00', '2025-03-31'),
+            $this->fee('collecting', '30.00', '2026-03-31'),
+            $this->fee('cancelled', '99.00', '2025-03-31'),
+        ]);
+        $time = $this->createMock(ITimeFactory::class);
+        $time->method('getTime')->willReturn(self::NOW);
+        $tz = $this->createMock(IDateTimeZone::class);
+        $tz->method('getTimeZone')->willReturn(new \DateTimeZone('Europe/Berlin'));
+
+        $stats = (new StatisticsService($this->createMock(MemberMapper::class), $fees, new Clock($time, $tz)))->getFeeStatistics(1);
+
+        $this->assertSame(100.0, $stats['pendingAmount']);
+        $this->assertSame(4, $stats['counts']['pending']);
+        $this->assertSame(40.0, $stats['dueAmount']);
+        $this->assertSame(2, $stats['counts']['due']);
+        $this->assertSame(30.0, $stats['overdueAmount']);
+        $this->assertSame(30.0, $stats['paidAmount']);
+        $this->assertSame(190.0, $stats['totalAmount']);
+        $this->assertSame(7, $stats['counts']['total']);
     }
 }

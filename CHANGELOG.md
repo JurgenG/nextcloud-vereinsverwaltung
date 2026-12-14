@@ -4,6 +4,17 @@ Alle wichtigen Änderungen dieser App. Das Format folgt [Keep a Changelog](https
 
 ---
 
+## [1.27.2] - 2026-12-14
+
+### 🐛 Behoben
+- **Offene Beiträge im Dashboard immer 0** ([#79](https://github.com/ghostsailorgit/nextcloud-vereinsverwaltung/issues/79)): Das Dashboard zählte nur Beiträge mit dem Status „pending“, angelegt werden sie aber als „open“. Offene und fällige Beiträge werden jetzt gezählt; ob ein Beitrag fällig ist, richtet sich nach dem heutigen Tag in deiner Zeitzone. Stornierte Beiträge zählen nicht mehr zur Gesamtsumme.
+- **Sicherheitshinweis zu TCPDF** ([GHSA-w76r-cf73-c2vx](https://github.com/tecnickcom/TCPDF/security/advisories/GHSA-w76r-cf73-c2vx)): TCPDF 6 folgt Weiterleitungen, wenn es selbst Inhalte aus dem Netz lädt. Die App nutzt diesen Weg nicht (sie gibt TCPDF keine Adressen und kein HTML; das Vereinslogo lädt sie selbst über Nextcloud und übergibt nur die Bilddaten) und ist nicht betroffen. Der Hinweis ist in `composer.json` mit dieser Begründung ausgenommen, damit Tests und Release-Archiv wieder gebaut werden; der Umstieg auf TCPDF 7 ist geplant.
+
+### ✨ Neu
+- **Unterstützen:** Wer die Weiterentwicklung unterstützen möchte, findet einen Spenden-Link zu GitHub Sponsors im App Store, im Repository („Sponsor“) und in der README. In der App selbst ändert sich nichts.
+
+---
+
 ## [1.27.1] - 2026-12-10
 
 ### 🐛 Behoben

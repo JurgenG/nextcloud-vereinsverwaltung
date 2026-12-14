@@ -58,6 +58,10 @@ Der Ordner muss `verein` heißen. Nach dem Einschalten erscheint der Eintrag „
 
 Die App verarbeitet personenbezogene Daten (Anschrift, Geburtsdatum, Bankverbindung). Verantwortlich ist der Verein bzw. der Betreiber der Nextcloud: Zugriffsrechte, Aufbewahrung, Auftragsverarbeitung und Verzeichnis der Verarbeitungstätigkeiten gehören zu Ihren Pflichten. Die App hilft dabei mit Rechten je Verein, einer Selbstauskunft, einem Datenexport durch den Administrator, einem Änderungsprotokoll ohne Klartext bei personenbezogenen Feldern und Sicherungen. „Aus Verein entfernen“ löscht eine Person samt ihren Beiträgen; eine Person lässt sich außerdem anonymisieren statt löschen (Name, Anschrift, IBAN usw. werden durch Platzhalter ersetzt, Beiträge und SEPA-Historie bleiben zuordenbar) - erst möglich, wenn sie überall ausgetreten oder verstorben ist. Das Änderungsprotokoll behält Einträge zu Personen bis zu 10 Jahre. Die Sicherungen enthalten alle Vereinsdaten und sind wie die Datenbank selbst zu schützen.
 
+## Unterstützen
+
+Die App ist kostenlos und bleibt es. Wer die Weiterentwicklung unterstützen möchte, kann das über [GitHub Sponsors](https://github.com/sponsors/ghostsailorgit) tun – vielen Dank!
+
 ## Herkunft und Lizenz
 
 Dieses Projekt ist ein Fork von [Wacken2012/nextcloud-verein](https://github.com/Wacken2012/nextcloud-verein) und wurde für mehrere Vereine, Rechte je Verein, SEPA-Lastschrift und Beitragsläufe umgebaut. Vielen Dank an das Ursprungsprojekt.

@@ -214,33 +214,35 @@ class StatisticsService {
         $pendingCount = 0;
         $overdueCount = 0;
         $dueCount = 0;
+        $totalCount = 0;
 
-        $now = new \DateTime();
+        // "today" in the user's time zone (rule 20); due dates are plain YYYY-MM-DD strings
+        $today = Clock::todayOf($this->clock);
 
         foreach ($fees as $fee) {
+            $status = $fee->getStatus();
+            if ($status === 'cancelled') {
+                // a cancelled fee is no money the club expects
+                continue;
+            }
             $amount = (float)$fee->getAmount();
             $totalAmount += $amount;
-            $dueDate = $fee->getDueDate();
+            $totalCount++;
+            $dueDate = substr((string)$fee->getDueDate(), 0, 10);
 
-            switch ($fee->getStatus()) {
+            switch ($status) {
                 case 'paid':
                     $paidAmount += $amount;
                     $paidCount++;
                     break;
+                // fees are created as "open" (#79); "pending" is the name older versions used
+                case 'open':
                 case 'pending':
                     $pendingAmount += $amount;
                     $pendingCount++;
-                    // Check if due date has passed
-                    if ($dueDate) {
-                        try {
-                            $dueDateObj = new \DateTime($dueDate);
-                            if ($dueDateObj < $now) {
-                                $dueAmount += $amount;
-                                $dueCount++;
-                            }
-                        } catch (\Exception $e) {
-                            // Invalid date format, skip
-                        }
+                    if ($dueDate !== '' && $dueDate < $today) {
+                        $dueAmount += $amount;
+                        $dueCount++;
                     }
                     break;
                 case 'overdue':
@@ -257,7 +259,7 @@ class StatisticsService {
             'overdueAmount' => $overdueAmount,
             'dueAmount' => $dueAmount,
             'counts' => [
-                'total' => count($fees),
+                'total' => $totalCount,
                 'paid' => $paidCount,
                 'pending' => $pendingCount,
                 'overdue' => $overdueCount,
