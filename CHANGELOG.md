@@ -4,6 +4,16 @@ Alle wichtigen Änderungen dieser App. Das Format folgt [Keep a Changelog](https
 
 ---
 
+## [1.27.2] - 2026-12-14
+
+### 🐛 Behoben
+- **Offene Beiträge im Dashboard immer 0** ([#79](https://github.com/ghostsailorgit/nextcloud-vereinsverwaltung/issues/79)): Das Dashboard zählte nur Beiträge mit dem Status „pending“, angelegt werden sie aber als „open“. Offene und fällige Beiträge werden jetzt gezählt; ob ein Beitrag fällig ist, richtet sich nach dem heutigen Tag in deiner Zeitzone. Stornierte Beiträge zählen nicht mehr zur Gesamtsumme.
+
+### ✨ Neu
+- **Unterstützen:** Wer die Weiterentwicklung unterstützen möchte, findet einen Spenden-Link zu GitHub Sponsors im App Store, im Repository („Sponsor“) und in der README. In der App selbst ändert sich nichts.
+
+---
+
 ## [1.27.1] - 2026-12-10
 
 ### 🐛 Behoben
