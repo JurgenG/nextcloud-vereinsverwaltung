@@ -370,9 +370,12 @@ class MemberController extends Controller {
         try {
             $member = $this->memberService->find($this->clubId(), $id);
             $this->checkScope($id);
+            $data = $this->present($member);
+            // removing the member asks to cancel these first (destroy(), cancelFees)
+            $data['openFees'] = $this->memberService->openFeeCount($this->clubId(), $id);
             return $this->withRevision(new JSONResponse([
                 'status' => 'ok',
-                'data' => $this->present($member)
+                'data' => $data
             ]), $member);
         } catch (\Throwable $e) {
             return $this->errorResponse($e);
@@ -683,7 +686,8 @@ class MemberController extends Controller {
             if ((string)$member->getUserId() !== '' && !$this->canManageRoles()) {
                 throw new \OCA\Verein\Exception\PermissionDeniedException($this->l->t('The member is linked to an account, so only someone allowed to manage roles can remove them'));
             }
-            $this->memberService->remove($this->clubId(), (int)$id);
+            $cancelFees = in_array($this->request->getParam('cancelFees', false), ['1', 1, 'true', true], true);
+            $this->memberService->remove($this->clubId(), (int)$id, $cancelFees);
             // the club's own fields belong to the membership
             $this->customFields?->deleteForMember($this->clubId(), (int)$id);
             return new JSONResponse([

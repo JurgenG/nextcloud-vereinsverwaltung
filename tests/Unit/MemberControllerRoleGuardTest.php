@@ -132,6 +132,23 @@ class MemberControllerRoleGuardTest extends TestCase {
         $this->assertSame(200, $this->controller->destroy(9)->getStatus());
     }
 
+    public function testRemovePassesTheConfirmationToCancelOpenFees(): void {
+        $this->roleManagement(false);
+        $this->memberService->method('find')->willReturn($this->existing('member'));
+        $this->params['cancelFees'] = '1';
+        $this->memberService->expects($this->once())->method('remove')->with(3, 9, true);
+
+        $this->controller->destroy(9);
+    }
+
+    public function testShowTellsHowManyFeesAreOpen(): void {
+        $this->roleManagement(false);
+        $this->memberService->method('find')->willReturn($this->existing('member'));
+        $this->memberService->method('openFeeCount')->with(3, 9)->willReturn(2);
+
+        $this->assertSame(2, $this->controller->show(9)->getData()['data']['openFees']);
+    }
+
     public function testRoleManagersMayRemoveAMemberWithAnAccount(): void {
         $this->roleManagement(true);
         $linked = $this->existing('admin');
