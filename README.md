@@ -18,7 +18,7 @@ Eine Nextcloud-App, mit der ein oder mehrere Vereine ihre **Mitglieder, Beiträg
 - **Export** als CSV und PDF, **Statistik** auf der Startseite.
 - **Sicherung und Änderungsprotokoll:** tägliche automatische Sicherung aller Vereinsdaten (30 Tage), Wiederherstellung per `occ`; ein Änderungsprotokoll (Reiter „Protokoll“) erfasst, wer was geändert hat, ohne personenbezogene Inhalte im Klartext.
 
-Nicht enthalten: Buchhaltung, Online-Beitritt, Serienbriefe, Versand von E-Mails. Die App ist auf Deutsch und Englisch verfügbar (weitere Sprachen über Nextclouds Übersetzungen).
+Nicht enthalten: Buchhaltung, Online-Beitritt, Serienbriefe, Versand von E-Mails. Die App ist auf Deutsch, Englisch, Niederländisch und Französisch verfügbar.
 
 ## Voraussetzungen
 
