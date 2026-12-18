@@ -4,6 +4,13 @@ Alle wichtigen Änderungen dieser App. Das Format folgt [Keep a Changelog](https
 
 ---
 
+## [1.30.0-beta.1] - 2026-12-24
+
+### 🔒 Sicherheit
+- **Mitglied mit verknüpftem Konto entfernen nur mit „Rollen verwalten“:** Wer nur Mitglieder verwalten darf, konnte ein Mitglied mit verknüpftem Nextcloud-Konto aus dem Verein entfernen und ihm so die Rechte aus seiner Mitgliedschaft nehmen, obwohl Austrittsdatum und Deaktivieren dafür schon „Rollen verwalten“ verlangen. Entfernen verlangt jetzt dasselbe Recht.
+
+---
+
 ## [1.29.2] - 2026-12-23
 
 ### 🔒 Sicherheit

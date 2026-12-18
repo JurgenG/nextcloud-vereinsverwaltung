@@ -1175,6 +1175,7 @@
         "The member was changed by someone else in the meantime. Please reload and try again.": "Das Mitglied wurde inzwischen von jemand anderem geändert. Bitte neu laden und erneut versuchen.",
         "leaveDate is required": "leaveDate fehlt",
         "The member is linked to an account, so only someone allowed to manage roles can change the date left": "Das Mitglied ist mit einem Konto verknüpft, daher darf das Austrittsdatum nur ändern, wer Rollen verwalten darf",
+        "The member is linked to an account, so only someone allowed to manage roles can remove them": "Das Mitglied ist mit einem Konto verknüpft, daher darf es nur entfernen, wer Rollen verwalten darf",
         "An anonymized person cannot get a photo": "Eine anonymisierte Person kann kein Foto bekommen",
         "JPEG or PNG up to 5 MB, stored reduced to 512 pixels without location or camera data. Photo changes are saved right away.": "JPEG oder PNG bis 5 MB, gespeichert verkleinert auf 512 Pixel ohne Standort- und Kameradaten. Änderungen am Foto werden sofort gespeichert.",
         "No photo": "Kein Foto",
