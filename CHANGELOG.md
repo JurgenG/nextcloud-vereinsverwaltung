@@ -23,6 +23,9 @@ Alle wichtigen Änderungen dieser App. Das Format folgt [Keep a Changelog](https
 ### 🐛 Behoben
 - **Escape schließt die Dialoge „Person unwiderruflich anonymisieren“ und „Ausgewählte ändern“:** Stand der Cursor in einem Eingabefeld, reagierten beide nicht auf die Taste. Eine offene Auswahlliste schließt sich beim ersten Escape, der Dialog beim zweiten.
 
+### 🔄 Geändert
+- **Offene Beiträge beim Entfernen nur mit Häkchen stornieren:** Hat ein Mitglied noch offene oder überfällige Beiträge, zeigt „Aus dem Verein entfernen“ das Häkchen „Offene Beiträge stornieren“; entfernt wird erst, wenn es gesetzt ist. Ohne offene Beiträge entfernt der Dialog wie bisher. Per API: `DELETE /members/{id}?cancelFees=1`, sonst antwortet der Server mit einem Fehler.
+
 ---
 
 ## [1.29.2] - 2026-12-23
