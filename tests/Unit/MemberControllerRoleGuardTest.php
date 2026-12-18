@@ -112,6 +112,36 @@ class MemberControllerRoleGuardTest extends TestCase {
         $this->assertNull($seen['userId'], 'null = leave the link untouched');
     }
 
+    public function testRemovingAMemberWithAnAccountNeedsRoleManagement(): void {
+        $this->roleManagement(false);
+        $linked = $this->existing('admin');
+        $linked->setUserId('chair');
+        $this->memberService->method('find')->with(3, 9)->willReturn($linked);
+        $this->memberService->expects($this->never())->method('remove');
+
+        $response = $this->controller->destroy(9);
+
+        $this->assertSame(403, $response->getStatus());
+    }
+
+    public function testRemovingAMemberWithoutAnAccountNeedsNoRoleManagement(): void {
+        $this->roleManagement(false);
+        $this->memberService->method('find')->with(3, 9)->willReturn($this->existing('member'));
+        $this->memberService->expects($this->once())->method('remove')->with(3, 9);
+
+        $this->assertSame(200, $this->controller->destroy(9)->getStatus());
+    }
+
+    public function testRoleManagersMayRemoveAMemberWithAnAccount(): void {
+        $this->roleManagement(true);
+        $linked = $this->existing('admin');
+        $linked->setUserId('chair');
+        $this->memberService->method('find')->with(3, 9)->willReturn($linked);
+        $this->memberService->expects($this->once())->method('remove')->with(3, 9);
+
+        $this->assertSame(200, $this->controller->destroy(9)->getStatus());
+    }
+
     public function testRoleManagersMayChangeRoleAndLink(): void {
         $this->roleManagement(true);
         $seen = null;

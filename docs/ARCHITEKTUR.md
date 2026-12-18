@@ -54,6 +54,7 @@ Eine Person ist ein Datensatz für alle ihre Vereine. Deshalb sperrt das Mitglie
 - IBAN/BIC, E-Mail und „verstorben“, wenn man die Person nicht in allen ihren Vereinen verwalten darf,
 - für Abteilungsleitungen die Beitragsfelder immer und Bankdaten/Mandat ohne das Recht `verein.member.bank`.
 Gesperrte Felder behalten ihren gespeicherten Wert, das Formular zeigt sie nur an.
+Aus demselben Grund entfernt ein Mitglied mit verknüpftem Konto aus dem Verein (`DELETE /members/{id}`) nur, wer Rollen verwalten darf: Entfernen beendet die Rechte aus der Mitgliedschaft genauso wie ein Austrittsdatum.
 
 Jeder Endpunkt ist mit `#[RequirePermission('verein.…')]` geschützt; ein Test stellt sicher, dass keiner
 vergessen wird. Rechte: `verein.member.view/manage`, `verein.finance.read/write/delete/export`,

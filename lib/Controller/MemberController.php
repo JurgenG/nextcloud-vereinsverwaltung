@@ -678,6 +678,11 @@ class MemberController extends Controller {
     public function destroy($id) {
         try {
             $this->checkScope((int)$id, 'verein.member.manage');
+            // removing ends the rights derived from the membership, like a leave date (lockedFields())
+            $member = $this->memberService->find($this->clubId(), (int)$id);
+            if ((string)$member->getUserId() !== '' && !$this->canManageRoles()) {
+                throw new \OCA\Verein\Exception\PermissionDeniedException($this->l->t('The member is linked to an account, so only someone allowed to manage roles can remove them'));
+            }
             $this->memberService->remove($this->clubId(), (int)$id);
             // the club's own fields belong to the membership
             $this->customFields?->deleteForMember($this->clubId(), (int)$id);
