@@ -19,7 +19,7 @@ Sicherheitskorrekturen gibt es für den jeweils **aktuellen Stand von `master`**
 - Rechte, die andere Rechte vergeben (Funktion, Kontoverknüpfung, Deaktivieren), sind selbst an das Recht „Rollen verwalten“ gebunden.
 - Datenbankzugriffe laufen über den Query-Builder mit Parametern; SEPA-XML wird maskiert; CSV-Export ist gegen Formelinjektion geschützt.
 - Unerwartete Fehler zeigen dem Nutzer nur eine allgemeine Meldung, Einzelheiten stehen im Nextcloud-Log.
-- Abhängigkeiten werden mit `composer audit` und `npm audit` geprüft.
+- Abhängigkeiten werden mit `composer audit` und `npm audit` geprüft, bei jeder Änderung und einmal pro Woche.
 
 ## Was der Betreiber selbst tun muss
 
