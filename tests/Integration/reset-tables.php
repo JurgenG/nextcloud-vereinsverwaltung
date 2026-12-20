@@ -18,7 +18,7 @@
 
 declare(strict_types=1);
 
-require dirname(__DIR__, 4) . '/lib/base.php';
+require __DIR__ . '/bootstrap.php';
 
 use OCP\IConfig;
 use OCP\IDBConnection;
@@ -42,10 +42,10 @@ if ($mode === 'reset') {
     $qb->delete('migrations')->where($qb->expr()->eq('app', $qb->createNamedParameter('verein')))->executeStatement();
     if ($dropped === 0) {
         fwrite(STDERR, "FAIL no verein tables found\n");
-        exit(1);
+        finish(1);
     }
     echo "ok   dropped $dropped tables and the executed migrations\n";
-    exit(0);
+    finish(0);
 }
 
 if ($mode === 'check') {
@@ -56,11 +56,11 @@ if ($mode === 'check') {
     $executed = (int)$qb->executeQuery()->fetchOne();
     if ($executed !== $expected) {
         fwrite(STDERR, "FAIL $executed of $expected migrations executed\n");
-        exit(1);
+        finish(1);
     }
     echo "ok   all $expected migrations executed one by one\n";
-    exit(0);
+    finish(0);
 }
 
 fwrite(STDERR, "usage: php reset-tables.php reset|check\n");
-exit(2);
+finish(2);

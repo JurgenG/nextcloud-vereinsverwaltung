@@ -16,7 +16,8 @@
  *   php smoke.php addressbook the club address book (app address book of the DAV app) for a group member, not for others
  *   php smoke.php verify after `occ verein:backup:restore <backup> --yes`: counts must equal the backup's
  *
- * Exits non-zero on the first failed check. Only made-up data ("CI ..."), in a throw-away CI instance.
+ * Exits non-zero on the first failed check, an uncaught exception or an early end (bootstrap.php): end a mode with finish(0).
+ * Only made-up data ("CI ..."), in a throw-away CI instance.
  */
 
 declare(strict_types=1);
@@ -35,7 +36,7 @@ use OCA\Verein\Service\MemberService;
 use OCA\Verein\Service\RBAC\RoleService;
 use OCP\Server;
 
-require dirname(__DIR__, 4) . '/lib/base.php';
+require __DIR__ . '/bootstrap.php';
 
 $stateFile = __DIR__ . '/smoke-state.json';
 $mode = $argv[1] ?? 'run';
@@ -43,7 +44,7 @@ $mode = $argv[1] ?? 'run';
 function check(bool $ok, string $what): void {
     if (!$ok) {
         fwrite(STDERR, "FAIL: $what\n");
-        exit(1);
+        finish(1);
     }
     echo "ok   $what\n";
 }
@@ -212,7 +213,7 @@ if ($mode === 'run') {
         'leaveMember' => $late->getId(),
     ]));
     echo "state written\n";
-    exit(0);
+    finish(0);
 }
 
 $state = json_decode((string)file_get_contents($stateFile), true);
@@ -220,7 +221,7 @@ if ($mode === 'mutate') {
     svc(MemberService::class)->remove($state['clubId'], $state['deleteMember']);
     $counts = svc(BackupService::class)->currentCounts();
     check($counts['verein_members'] === $state['counts']['verein_members'] - 1, 'a member was removed before the restore');
-    exit(0);
+    finish(0);
 }
 if ($mode === 'calendar') {
     // 1) the app calendar (ClubCalendarProvider): only for users in one of the club's calendar groups
@@ -266,7 +267,7 @@ if ($mode === 'calendar') {
     $again->lines = [];
     $step->run($again);
     check($again->lines === [], 'second run of the repair step does nothing');
-    exit(0);
+    finish(0);
 }
 if ($mode === 'addressbook') {
     // the club address book (Contacts\ClubAddressBookProvider): only for users in one of the club's address book groups
@@ -345,14 +346,14 @@ if ($mode === 'addressbook') {
     check(isset(svc(\OCA\Verein\Db\MemberPhotoMapper::class)->metaByClub($club->getId())[$leaId]), 'photo listed for the club');
     $photos->delete($club->getId(), $leaId);
     check($byName()['Lea CI Spät']['vcard']->PHOTO === null, 'removing the photo removes PHOTO');
-    exit(0);
+    finish(0);
 }
 if ($mode === 'verify') {
     $counts = svc(BackupService::class)->currentCounts();
     foreach ($state['counts'] as $table => $n) {
         check(($counts[$table] ?? -1) === $n, "after restore $table has $n rows (got " . ($counts[$table] ?? 'none') . ')');
     }
-    exit(0);
+    finish(0);
 }
 fwrite(STDERR, "unknown mode $mode\n");
-exit(2);
+finish(2);
