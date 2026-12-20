@@ -1,0 +1,50 @@
+name: Security audit
+
+# tests.yml only audits the dependencies when something is pushed, so an advisory published in between stays unnoticed
+# until the next change (semver did in December 2026). This runs the same two checks once a week; GitHub mails a
+# failed scheduled run to whoever last changed the schedule. Kept apart from tests.yml, whose matrix need not run weekly.
+
+on:
+  schedule:
+    - cron: '23 5 * * 1'
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - .github/workflows/audit.yml
+
+permissions:
+  contents: read
+
+jobs:
+  npm:
+    name: JavaScript dependencies
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+
+      # reads package-lock.json, nothing has to be installed
+      - name: Known vulnerabilities
+        run: npm audit --omit=dev
+
+  composer:
+    name: PHP dependencies
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: mbstring, intl, bcmath, dom, xml, zip
+          coverage: none
+
+      # composer.lock is not committed, so resolve fresh, as the release archive does
+      - name: Install dependencies
+        run: composer update --no-dev --no-interaction --no-progress
+
+      - name: Known vulnerabilities
+        run: composer audit --no-dev

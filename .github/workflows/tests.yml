@@ -18,7 +18,7 @@ jobs:
         # the lowest (Nextcloud 33 needs 8.2) and the highest supported PHP version
         php: ['8.2', '8.5']
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - uses: shivammathur/setup-php@v2
         with:
@@ -89,7 +89,7 @@ jobs:
         options: --health-cmd=pg_isready --health-interval=5s --health-timeout=3s --health-retries=20
     steps:
       - name: Nextcloud server
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: nextcloud/server
           ref: ${{ matrix.server }}
@@ -97,7 +97,7 @@ jobs:
           path: server
 
       - name: The app
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           path: server/apps/verein
 
@@ -107,7 +107,7 @@ jobs:
           extensions: mbstring, iconv, fileinfo, intl, gd, zip, curl, xml, pdo_sqlite, pdo_mysql, pdo_pgsql
           coverage: none
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: '24'
           cache: npm
@@ -280,7 +280,7 @@ jobs:
           - { server: stable35, php: '8.5' }
     steps:
       - name: The app (only to build the archive)
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           path: app
 
@@ -290,7 +290,7 @@ jobs:
           extensions: mbstring, iconv, fileinfo, intl, gd, zip, curl, xml, pdo_sqlite
           coverage: none
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: '24'
           cache: npm
@@ -300,7 +300,7 @@ jobs:
         run: app/scripts/build-archive.sh verein.tar.gz
 
       - name: Nextcloud server
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: nextcloud/server
           ref: ${{ matrix.server }}
@@ -359,16 +359,16 @@ jobs:
     name: REUSE (licence of every file)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: reuse lint
         run: pipx run reuse lint
 
   frontend:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: '24'
           cache: npm
@@ -387,9 +387,9 @@ jobs:
     name: frontend (Node 26)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: '26'
           cache: npm

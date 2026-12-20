@@ -1,0 +1,11 @@
+# Version updates for the GitHub Actions only: their runtimes (Node.js) are retired every few years and nothing else
+# reports it. npm security updates come from the repository's Dependabot alerts and need no entry here.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ['*']

@@ -15,7 +15,7 @@ jobs:
   release:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0  # all tags, to find the highest version below
 
@@ -25,7 +25,7 @@ jobs:
           extensions: mbstring, intl, bcmath, dom, xml, zip
           coverage: none
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: '24'  # LTS; Node 25 is end of life, 26 becomes LTS on 2026-10-28
           cache: npm
@@ -50,7 +50,7 @@ jobs:
         run: scripts/build-archive.sh "verein-${GITHUB_REF_NAME}.tar.gz"
 
       - name: Publish the release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           files: verein-${{ github.ref_name }}.tar.gz
           generate_release_notes: true
