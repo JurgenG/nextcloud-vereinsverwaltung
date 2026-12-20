@@ -1102,6 +1102,7 @@ OC.L10N.register(
         "membership-confirmation_{number}.pdf": "mitgliedsbestaetigung_{number}.pdf",
         "“%s” is not one of the club's offices": "„%s“ ist keines der Ämter des Vereins",
         "Multiple selection": "Mehrfachauswahl",
+        "Text with several lines": "Mehrzeiliger Text",
         "Filled in": "Ausgefüllt",
         "Not filled in": "Nicht ausgefüllt",
         "Contains …": "Enthält …",

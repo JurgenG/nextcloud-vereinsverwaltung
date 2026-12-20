@@ -321,4 +321,22 @@ class CustomFieldServiceTest extends TestCase {
         $this->service->updateSection(self::CLUB, $internal->getId(), ['memberVisible' => true]);
         $this->assertContains($note->getId(), $this->service->memberVisibleFieldIds(self::CLUB));
     }
+
+    public function testATextWithSeveralLinesKeepsItsLineBreaks(): void {
+        $id = $this->field('Bemerkungen', 'longtext')->getId();
+        $this->assertSame([$id => "Adresse prüfen\n\nRuft zurück"], $this->service->validateValues(self::CLUB, [$id => "  Adresse prüfen\r\n\r\nRuft zurück\r\n"], false),
+            'form data has CRLF; stored is one kind of line break');
+        $this->assertSame([$id => null], $this->service->validateValues(self::CLUB, [$id => " \r\n "], false), 'only line breaks = empty');
+
+        $long = str_repeat('ä', 5000);
+        $this->assertSame([$id => $long], $this->service->validateValues(self::CLUB, [$id => $long], false));
+        $this->expectExceptionMessage('höchstens 5000 Zeichen');
+        $this->service->validateValues(self::CLUB, [$id => $long . 'x'], false);
+    }
+
+    public function testASingleLineTextKeepsItsShorterLimit(): void {
+        $id = $this->field('Spitzname', 'text')->getId();
+        $this->expectExceptionMessage('höchstens 500 Zeichen');
+        $this->service->validateValues(self::CLUB, [$id => str_repeat('a', 501)], false);
+    }
 }

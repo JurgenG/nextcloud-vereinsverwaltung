@@ -9,6 +9,7 @@ import { formatDate } from './format'
 export function fieldTypeOptions() {
   return [
     { id: 'text', label: t('verein', 'Text') },
+    { id: 'longtext', label: t('verein', 'Text with several lines') },
     { id: 'number', label: t('verein', 'Number') },
     { id: 'date', label: t('verein', 'Date') },
     { id: 'select', label: t('verein', 'Selection') },
@@ -16,6 +17,10 @@ export function fieldTypeOptions() {
     { id: 'checkbox', label: t('verein', 'Yes/no') },
   ]
 }
+
+// characters a text can have (CustomFieldService::MAX_TEXT, MAX_LONG_TEXT)
+export const MAX_TEXT = 500
+export const MAX_LONG_TEXT = 5000
 
 export function fieldTypeLabel(type) {
   return fieldTypeOptions().find(o => o.id === type)?.label || type

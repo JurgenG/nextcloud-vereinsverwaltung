@@ -24,7 +24,7 @@ use OCP\IL10N;
 /**
  * Fields each club defines for its members itself (licence, pass number, instrument, grade, ...), so that a new kind of
  * information needs no new version of the app. Values are stored per club and member as text, normalised by type:
- * number with a dot, date as YYYY-MM-DD, a select's exact choice, a multiple selection as a JSON list of exact choices
+ * a text with several lines with "\n" between them, number with a dot, date as YYYY-MM-DD, a select's exact choice, a multiple selection as a JSON list of exact choices
  * (in the order of the field's choices), a checkbox as "1" (unchecked = no value).
  *
  * Values are personal data: they belong to the member's record ("My data", data export), are removed when the person
@@ -40,6 +40,8 @@ class CustomFieldService {
     private const MAX_OPTIONS = 100;
     private const MAX_OPTION = 100;
     private const MAX_TEXT = 500;
+    /** characters of a text with several lines, e.g. remarks */
+    private const MAX_LONG_TEXT = 5000;
     public const MAX_FIELDS = 50;
     public const MAX_SECTIONS = 20;
 
@@ -476,8 +478,14 @@ class CustomFieldService {
                 if ($text === '') {
                     return null;
                 }
-                if (mb_strlen($text) > self::MAX_TEXT) {
-                    throw new ValidationException($this->l->t('%1$s may have at most %2$s characters', [$field->getLabel(), self::MAX_TEXT]));
+                $max = self::MAX_TEXT;
+                if ($field->getType() === 'longtext') {
+                    $max = self::MAX_LONG_TEXT;
+                    // browsers send CRLF in form data: one kind of line break, so that an unchanged text stays unchanged
+                    $text = str_replace(["\r\n", "\r"], "\n", $text);
+                }
+                if (mb_strlen($text) > $max) {
+                    throw new ValidationException($this->l->t('%1$s may have at most %2$s characters', [$field->getLabel(), $max]));
                 }
                 return $text;
         }

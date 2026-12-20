@@ -4,6 +4,14 @@ Alle wichtigen Änderungen dieser App. Das Format folgt [Keep a Changelog](https
 
 ---
 
+## [1.28.0] - 2026-12-20
+
+### ✨ Neu
+- **Mehrzeiliger Text als eigenes Feld** ([#82](https://github.com/ghostsailorgit/nextcloud-vereinsverwaltung/issues/82)): Unter „Eigene Felder“ gibt es die neue Feldart „Mehrzeiliger Text“, z. B. für Bemerkungen zu einem Mitglied (bis 5000 Zeichen, Zeilenumbrüche bleiben erhalten). Wie bei jedem eigenen Feld bestimmt der Bereich, welche Rollen es sehen und ändern dürfen. In der Mitgliederliste steht der Anfang des Textes, der ganze erscheint beim Darüberfahren. Filter („enthält …“), Sammeländerung, CSV-Export und -Import und der Platzhalter in der Mitgliedsbestätigung funktionieren wie bei den anderen Feldern.
+- **Wichtig bei internen Bemerkungen:** Ein Mitglied mit verknüpftem Konto sieht eigene Felder unter „Meine Daten“. Für Notizen, die nur der Vorstand sehen soll, einen Bereich anlegen und dort die Sichtbarkeit für das Mitglied ausschalten. In der Datenauskunft, die der Verein für ein Mitglied erstellt, stehen sie trotzdem.
+
+---
+
 ## [1.27.2] - 2026-12-14
 
 ### 🐛 Behoben
