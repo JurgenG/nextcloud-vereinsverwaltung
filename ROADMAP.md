@@ -1,13 +1,13 @@
 # Planung
 
-Stand: Version 1.27.2. Die Reihenfolge ist keine Zusage, sondern die aktuelle Absicht. Wünsche und Ideen gern als [Issue](https://github.com/ghostsailorgit/nextcloud-vereinsverwaltung/issues).
+Stand: Version 1.29.0. Die Reihenfolge ist keine Zusage, sondern die aktuelle Absicht. Wünsche und Ideen gern als [Issue](https://github.com/ghostsailorgit/nextcloud-vereinsverwaltung/issues).
 
 ## Fertig
 
 | Thema | Inhalt |
 |---|---|
 | Mehrere Vereine | Vereine, Mitgliedschaften (eine Person in mehreren Vereinen), Bankkonten, Rechte je Verein |
-| Mitglieder | Stammdaten, Deaktivieren, Import aus CSV mit Vorschau, IBAN-Prüfung und Dubletten-Erkennung, eigene Mitgliedsnummer je Verein, Liste nach jeder Spalte sortierbar, mehrere ausgewählte Mitglieder auf einmal ändern (eigenes Feld, Gruppe, Beitragskategorie) mit Vorschau, Fotos je Verein, Austrittsdatum einzeln per API und Schutz vor gleichzeitigen Änderungen, eigene Felder je Verein (Text, Zahl, Datum, Auswahl, Mehrfachauswahl, Ja/Nein) mit Filter in der Mitgliederliste, gruppiert in Bereiche mit eigenen Seh- und Änderungsrechten je Rolle |
+| Mitglieder | Stammdaten, Deaktivieren, Import aus CSV mit Vorschau, IBAN-Prüfung und Dubletten-Erkennung, eigene Mitgliedsnummer je Verein, Liste nach jeder Spalte sortierbar, mehrere ausgewählte Mitglieder auf einmal ändern (eigenes Feld, Gruppe, Beitragskategorie) mit Vorschau, Fotos je Verein, Austrittsdatum einzeln per API und Schutz vor gleichzeitigen Änderungen, eigene Felder je Verein (Text, mehrzeiliger Text, Zahl, Datum, Auswahl, Mehrfachauswahl, Ja/Nein; Auswahlmöglichkeiten auf Wunsch als farbige Label) mit Filter in der Mitgliederliste, gruppiert in Bereiche mit eigenen Seh- und Änderungsrechten je Rolle |
 | Mitgliedsbestätigung | E-Mail mit eigenem Text und Platzhaltern (auch eigene Felder, nur die für den Absender sichtbaren), nur auf Wunsch, Mitglieds-IBAN gekürzt |
 | Bestandsmeldung | Jahrgänge nach Geschlecht zum Stichtag, XML-Datei der DOSB-Schnittstelle |
 | Gruppen | Gruppen innerhalb des Vereins (z. B. Trainingsgruppen) mit Ein- und Austritt je Aufenthalt, Anzeige und Filter in der Mitgliederliste |
@@ -27,7 +27,7 @@ Stand: Version 1.27.2. Die Reihenfolge ist keine Zusage, sondern die aktuelle Ab
 
 ## Als Nächstes
 
-- Umstieg auf TCPDF 7 für den PDF-Export (TCPDF 6 hat einen Sicherheitshinweis, der die App nicht betrifft, aber in `composer.json` ausgenommen werden musste).
+- PDF-Export langfristig direkt auf `tc-lib-pdf` umstellen: TCPDF 7 ist nur noch eine Übergangsschicht darüber und selbst als veraltet markiert.
 - Wünsche aus den Issues.
 
 ## Ideen ohne Termin

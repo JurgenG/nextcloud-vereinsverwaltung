@@ -18,6 +18,17 @@
         <span>{{ t('verein', 'Choices (one per line)') }}</span>
         <textarea v-model="form.options" rows="4" class="form-input" />
       </label>
+      <fieldset v-if="formChoices.length" class="choice-colors">
+        <legend>{{ t('verein', 'Colors of the choices') }}</legend>
+        <p class="hint">{{ t('verein', 'With at least one color, the field is shown as labels at the beginning of the member list (if it is shown there), e.g. for a status like “Check address”.') }}</p>
+        <label v-for="c in formChoices" :key="c" class="choice-color">
+          <ChoiceLabels :field="{ type: 'select', optionColors: form.optionColors }" :value="c" />
+          <select :value="form.optionColors[c] || ''" @change="form.optionColors[c] = $event.target.value" :aria-label="t('verein', 'Color of “{name}”', { name: c })">
+            <option value="">{{ t('verein', 'No color') }}</option>
+            <option v-for="o in colors" :key="o.id" :value="o.id">{{ o.label }}</option>
+          </select>
+        </label>
+      </fieldset>
       <label v-if="form.type !== 'checkbox'" class="checkbox-field">
         <input v-model="form.required" type="checkbox" />
         <span>{{ t('verein', 'Required') }}</span>
@@ -37,7 +48,11 @@
         <thead><tr><th>{{ t('verein', 'Name') }}</th><th>{{ t('verein', 'Type of field') }}</th><th>{{ t('verein', 'Section') }}</th><th>{{ t('verein', 'Required') }}</th><th>{{ t('verein', 'In the list') }}</th><th>{{ t('verein', 'Actions') }}</th></tr></thead>
         <tbody>
           <tr v-for="f in fields" :key="f.id">
-            <td>{{ f.label }}<small v-if="f.type === 'select' || f.type === 'multiselect'" class="hint"><br>{{ f.options.join(', ') }}</small></td>
+            <td>
+              {{ f.label }}
+              <div v-if="hasColors(f)"><ChoiceLabels :field="{ ...f, type: 'multiselect' }" :value="f.options" /></div>
+              <small v-else-if="f.type === 'select' || f.type === 'multiselect'" class="hint"><br>{{ f.options.join(', ') }}</small>
+            </td>
             <td>{{ typeLabel(f.type) }}</td>
             <td>{{ sectionName(f.sectionId) }}</td>
             <td>{{ f.required ? t('verein', 'Yes') : t('verein', 'No') }}</td>
@@ -128,11 +143,12 @@ import { t } from '@nextcloud/l10n'
 import { api } from '../api'
 import { confirmAction } from '../confirm'
 import { extractErrorMessage } from '../errorMessage'
-import { fieldTypeOptions, fieldTypeLabel } from '../customFields'
+import { CHOICE_TYPES, colorOptions, fieldTypeOptions, fieldTypeLabel, hasColors } from '../customFields'
+import ChoiceLabels from './ChoiceLabels.vue'
 
 export default {
   name: 'CustomFields',
-  components: { NcActionButton, NcActions, NcButton, NcSelect, NcTextField },
+  components: { ChoiceLabels, NcActionButton, NcActions, NcButton, NcSelect, NcTextField },
   setup() {
     const fields = ref([])
     const sections = ref([])
@@ -142,11 +158,23 @@ export default {
     const showForm = ref(false)
     const showSectionForm = ref(false)
     // sectionId 0 = no section (a select cannot hold null as a choice)
-    const empty = () => ({ id: null, label: '', type: 'text', sectionId: 0, options: '', required: false, showInList: false })
+    const empty = () => ({ id: null, label: '', type: 'text', sectionId: 0, options: '', optionColors: {}, required: false, showInList: false })
     const form = reactive(empty())
     const emptySection = () => ({ id: null, name: '', viewRoles: [], editRoles: [], memberVisible: true })
     const sectionForm = reactive(emptySection())
     const typeOptions = fieldTypeOptions()
+    const colors = colorOptions()
+    // the choices as they are typed, to pick a color for each (empty lines and repeats are dropped, as on the server)
+    const formChoices = computed(() => {
+      if (!CHOICE_TYPES.includes(form.type)) return []
+      const seen = new Set()
+      return form.options.split(/\r\n|\r|\n/).map(o => o.trim()).filter(o => {
+        const key = o.toLowerCase()
+        if (!o || seen.has(key)) return false
+        seen.add(key)
+        return true
+      })
+    })
     const sectionOptions = computed(() => [{ id: 0, label: t('verein', 'No section (everyone who sees members)') }]
       .concat(sections.value.map(s => ({ id: s.id, label: s.name }))))
 
@@ -173,14 +201,16 @@ export default {
       showForm.value = true
     }
     const startEdit = (f) => {
-      Object.assign(form, { id: f.id, label: f.label, type: f.type, sectionId: f.sectionId || 0, options: f.options.join('\n'), required: f.required, showInList: f.showInList })
+      Object.assign(form, { id: f.id, label: f.label, type: f.type, sectionId: f.sectionId || 0, options: f.options.join('\n'), optionColors: { ...f.optionColors }, required: f.required, showInList: f.showInList })
       showForm.value = true
     }
+    // only choices that are still there and have a color
+    const pickedColors = () => Object.fromEntries(formChoices.value.filter(c => form.optionColors[c]).map(c => [c, form.optionColors[c]]))
     const save = async () => {
       busy.value = true
       try {
         // form fields: booleans and the list of choices as plain text
-        const payload = { label: form.label, type: form.type, sectionId: String(form.sectionId || ''), options: form.options, required: form.required ? '1' : '0', showInList: form.showInList ? '1' : '0' }
+        const payload = { label: form.label, type: form.type, sectionId: String(form.sectionId || ''), options: form.options, optionColors: JSON.stringify(pickedColors()), required: form.required ? '1' : '0', showInList: form.showInList ? '1' : '0' }
         if (form.id) await api.put(`custom-fields/${form.id}`, payload)
         else await api.post('custom-fields', payload)
         showSuccess(t('verein', 'Field saved'))
@@ -246,7 +276,7 @@ export default {
 
     onMounted(load)
     return {
-      t, fields, sections, roles, loaded, busy, showForm, showSectionForm, form, sectionForm, typeOptions, sectionOptions,
+      t, fields, sections, roles, loaded, busy, showForm, showSectionForm, form, sectionForm, typeOptions, sectionOptions, colors, formChoices, hasColors,
       typeLabel: fieldTypeLabel, sectionName, roleNames, startAdd, startEdit, save, remove, startAddSection, startEditSection, saveSection, removeSection,
     }
   },
@@ -263,6 +293,10 @@ export default {
 .section-form { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
 .choices { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--color-text-secondary); }
 .choices textarea { width: 100%; height: auto; padding: 8px; }
+.choice-colors { grid-column: 1 / -1; margin: 0; padding: 0; border: 0; }
+.choice-color { display: flex; align-items: center; gap: 12px; margin-top: 4px; }
+.choice-color > :first-child { flex: 0 1 220px; min-width: 0; }
+.choice-color select { margin: 0; }
 .checkbox-field { display: flex; align-items: center; gap: 8px; padding-bottom: 8px; }
 .buttons { grid-column: 1 / -1; display: flex; gap: 8px; }
 </style>

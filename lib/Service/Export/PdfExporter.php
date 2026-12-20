@@ -12,24 +12,16 @@ use OCA\Verein\L10n\Formats;
 use OCA\Verein\L10n\SourceL10n;
 use OCP\IL10N;
 
-// Require the bundled TCPDF (lib/Service/Export -> 3 levels up to app root) - unless another app already loaded one:
-// declaring the class a second time would be a fatal error on every PDF export.
-$tcpdf_file = __DIR__ . '/../../../vendor/tecnickcom/tcpdf/tcpdf.php';
-if (!class_exists('TCPDF', false) && file_exists($tcpdf_file)) {
-    require_once $tcpdf_file;
-}
-
 /**
  * PDF Exporter using TCPDF. The documents are written in the instance's default language (DocumentL10n), messages
  * to the person clicking (TCPDF missing) in theirs.
  */
 class PdfExporter {
     /**
-     * DejaVu Sans (bundled with TCPDF, embedded as a subset): the built-in Helvetica only has the Latin-1 characters,
-     * so names like "Łukasz" or Cyrillic ones came out as "?". Regular and bold only - scripts/build-archive.sh keeps
-     * exactly these font files.
+     * DejaVu Sans (fonts/, embedded as a subset): the built-in Helvetica only has the Latin-1 characters, so names like
+     * "Łukasz" or Cyrillic ones came out as "?". Regular and bold only.
      */
-    private const FONT = 'dejavusans';
+    private const FONT = TcpdfLoader::FONT;
 
     private IL10N $l;
     private IL10N $doc;
@@ -56,9 +48,9 @@ class PdfExporter {
         $pdf->SetCreator($this->doc->t('Club Management'));
         $pdf->SetAuthor($this->doc->t('Club Management'));
 
-        // TCPDF's own header and footer default to Helvetica
-        $pdf->setHeaderFont([self::FONT, '', 10]);
-        $pdf->setFooterFont([self::FONT, '', 8]);
+        // TCPDF's own ones are only a line, and "page 1 / 2" in English
+        $pdf->setPrintHeader(false);
+        $pdf->setPrintFooter(false);
 
         // Set margins
         $pdf->SetMargins(15, 25, 15);
@@ -71,6 +63,19 @@ class PdfExporter {
         $pdf->AddPage();
 
         return $pdf;
+    }
+
+    /**
+     * A cell of a table row, its text squeezed if it is too long. Background and text are drawn one after the other:
+     * TCPDF 7 paints a squeezed text in the background color when both are done at once, so it cannot be seen.
+     */
+    private function tableCell(\TCPDF $pdf, float $width, string $text, string $align, bool $fill): void {
+        if ($fill) {
+            $x = $pdf->GetX();
+            $pdf->Cell($width, 6, '', 0, 0, 'L', true);
+            $pdf->SetX($x);
+        }
+        $pdf->Cell($width, 6, $text, 1, 0, $align, false, '', 1);
     }
 
     /**
@@ -113,24 +118,23 @@ class PdfExporter {
 
             $status = !empty($m['deceased']) ? $this->doc->t('Deceased') : (!empty($m['isFormer']) ? $this->doc->t('Former') : $this->doc->t('Active'));
 
-            $pdf->Cell($w[0], 6, (string)($m['id'] ?? ''), 1, 0, 'C', $fill, '', 1);
-            $pdf->Cell($w[1], 6, mb_substr((string)($m['name'] ?? ''), 0, 24), 1, 0, 'L', $fill, '', 1);
-            $pdf->Cell($w[2], 6, mb_substr((string)($m['firstName'] ?? ''), 0, 16), 1, 0, 'L', $fill, '', 1);
-            $pdf->Cell($w[3], 6, mb_substr((string)($m['city'] ?? ''), 0, 16), 1, 0, 'L', $fill, '', 1);
-            $pdf->Cell($w[4], 6, mb_substr($roles[$m['role'] ?? ''] ?? (string)($m['role'] ?? ''), 0, 12), 1, 0, 'C', $fill, '', 1);
-            $pdf->Cell($w[5], 6, (string)($m['age'] ?? '-'), 1, 0, 'C', $fill, '', 1);
-            $pdf->Cell($w[6], 6, (string)($m['membershipYears'] ?? '-'), 1, 0, 'C', $fill, '', 1);
-            $pdf->Cell($w[7], 6, $status, 1, 0, 'C', $fill, '', 1);
+            $this->tableCell($pdf, $w[0], (string)($m['id'] ?? ''), 'C', $fill);
+            $this->tableCell($pdf, $w[1], mb_substr((string)($m['name'] ?? ''), 0, 24), 'L', $fill);
+            $this->tableCell($pdf, $w[2], mb_substr((string)($m['firstName'] ?? ''), 0, 16), 'L', $fill);
+            $this->tableCell($pdf, $w[3], mb_substr((string)($m['city'] ?? ''), 0, 16), 'L', $fill);
+            $this->tableCell($pdf, $w[4], mb_substr($roles[$m['role'] ?? ''] ?? (string)($m['role'] ?? ''), 0, 12), 'C', $fill);
+            $this->tableCell($pdf, $w[5], (string)($m['age'] ?? '-'), 'C', $fill);
+            $this->tableCell($pdf, $w[6], (string)($m['membershipYears'] ?? '-'), 'C', $fill);
+            $this->tableCell($pdf, $w[7], $status, 'C', $fill);
             $pdf->Ln();
 
             $fill = !$fill;
         }
 
-        // Footer with page numbers
+        // Page number below the table
         $pdf->SetFont(self::FONT, '', 8);
-        $pageCount = $pdf->getAliasNbPages();
-        $currentPage = $pdf->getAliasNumPage();
-        $pdf->Cell(0, 10, $this->doc->t('Page %1$s of %2$s', [$currentPage, $pageCount]), 0, 0, 'R');
+        // the last page, so both numbers are known - TCPDF 7 prints the placeholders for them as they are
+        $pdf->Cell(0, 10, $this->doc->t('Page %1$s of %2$s', [$pdf->getPage(), $pdf->getNumPages()]), 0, 0, 'R');
 
         $content = $pdf->Output('', 'S');
 
@@ -204,22 +208,21 @@ class PdfExporter {
             $statusLabels = ['open' => $this->doc->t('Unpaid'), 'paid' => $this->doc->t('Paid'), 'overdue' => $this->doc->t('Overdue'), 'cancelled' => $this->doc->t('Canceled'), 'collecting' => $this->doc->t('In collection')];
             $statusLabel = $statusLabels[$status] ?? $status;
 
-            $pdf->Cell($w[0], 6, (string)$id, 1, 0, 'C', $fill, '', 1);
-            $pdf->Cell($w[1], 6, (string)$memberId, 1, 0, 'C', $fill, '', 1);
-            $pdf->Cell($w[2], 6, (string)$amount, 1, 0, 'R', $fill, '', 1);
-            $pdf->Cell($w[3], 6, mb_substr((string)$description, 0, 40), 1, 0, 'L', $fill, '', 1);
-            $pdf->Cell($w[4], 6, (string)$statusLabel, 1, 0, 'C', $fill, '', 1);
-            $pdf->Cell($w[5], 6, (string)$dueDate, 1, 0, 'C', $fill, '', 1);
+            $this->tableCell($pdf, $w[0], (string)$id, 'C', $fill);
+            $this->tableCell($pdf, $w[1], (string)$memberId, 'C', $fill);
+            $this->tableCell($pdf, $w[2], (string)$amount, 'R', $fill);
+            $this->tableCell($pdf, $w[3], mb_substr((string)$description, 0, 40), 'L', $fill);
+            $this->tableCell($pdf, $w[4], (string)$statusLabel, 'C', $fill);
+            $this->tableCell($pdf, $w[5], (string)$dueDate, 'C', $fill);
             $pdf->Ln();
 
             $fill = !$fill;
         }
 
-        // Footer with page numbers
+        // Page number below the table
         $pdf->SetFont(self::FONT, '', 8);
-        $pageCount = $pdf->getAliasNbPages();
-        $currentPage = $pdf->getAliasNumPage();
-        $pdf->Cell(0, 10, $this->doc->t('Page %1$s of %2$s', [$currentPage, $pageCount]), 0, 0, 'R');
+        // the last page, so both numbers are known - TCPDF 7 prints the placeholders for them as they are
+        $pdf->Cell(0, 10, $this->doc->t('Page %1$s of %2$s', [$pdf->getPage(), $pdf->getNumPages()]), 0, 0, 'R');
 
         $content = $pdf->Output('', 'S');
 
@@ -398,7 +401,7 @@ The board
     }
 
     private function requireTcpdf(): void {
-        if (!class_exists('TCPDF')) {
+        if (!TcpdfLoader::load()) {
             throw new \OCA\Verein\Exception\DependencyMissingException($this->l->t('PDF export is not available: the TCPDF library is missing on the server. Please ask the administrator to install the app from the release archive or to run %s in the app folder.', ['"composer install --no-dev"']));
         }
     }

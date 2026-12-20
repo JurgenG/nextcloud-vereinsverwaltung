@@ -321,4 +321,46 @@ class CustomFieldServiceTest extends TestCase {
         $this->service->updateSection(self::CLUB, $internal->getId(), ['memberVisible' => true]);
         $this->assertContains($note->getId(), $this->service->memberVisibleFieldIds(self::CLUB));
     }
+
+    public function testATextWithSeveralLinesKeepsItsLineBreaks(): void {
+        $id = $this->field('Bemerkungen', 'longtext')->getId();
+        $this->assertSame([$id => "Adresse prüfen\n\nRuft zurück"], $this->service->validateValues(self::CLUB, [$id => "  Adresse prüfen\r\n\r\nRuft zurück\r\n"], false),
+            'form data has CRLF; stored is one kind of line break');
+        $this->assertSame([$id => null], $this->service->validateValues(self::CLUB, [$id => " \r\n "], false), 'only line breaks = empty');
+
+        $long = str_repeat('ä', 5000);
+        $this->assertSame([$id => $long], $this->service->validateValues(self::CLUB, [$id => $long], false));
+        $this->expectExceptionMessage('höchstens 5000 Zeichen');
+        $this->service->validateValues(self::CLUB, [$id => $long . 'x'], false);
+    }
+
+    public function testASingleLineTextKeepsItsShorterLimit(): void {
+        $id = $this->field('Spitzname', 'text')->getId();
+        $this->expectExceptionMessage('höchstens 500 Zeichen');
+        $this->service->validateValues(self::CLUB, [$id => str_repeat('a', 501)], false);
+    }
+
+    public function testChoicesCanHaveColors(): void {
+        $field = $this->field('Status', 'multiselect', ['options' => "Adresse prüfen\nErledigt\n2026", 'optionColors' => '{"adresse prüfen":"red","2026":"blue","Erledigt":"","Gibt es nicht":"green"}']);
+        $this->assertSame(['Adresse prüfen' => 'red', 2026 => 'blue'], $field->getOptionColorMap(), 'no color and unknown choices are left out');
+        $this->assertSame('{"Adresse prüfen":"red","2026":"blue"}', json_encode($field->jsonSerialize()['optionColors'], JSON_UNESCAPED_UNICODE));
+
+        $this->service->update(self::CLUB, $field->getId(), ['label' => 'Status', 'options' => "Adresse prüfen\nErledigt"]);
+        $this->assertSame(['Adresse prüfen' => 'red'], $field->getOptionColorMap(), 'colors not sent are kept, those of a removed choice go');
+
+        $this->service->update(self::CLUB, $field->getId(), ['label' => 'Status', 'type' => 'text']);
+        $this->assertNull($field->getOptionColors());
+        $this->assertSame('{}', json_encode($field->jsonSerialize()['optionColors']));
+    }
+
+    public function testOnlyKnownColorsAreAccepted(): void {
+        foreach (['{"A":"#ff0000"}' => 'Unbekannte Farbe', '{"A":["red"]}' => 'Unbekannte Farbe', 'rot' => 'konnten nicht gelesen werden'] as $colors => $message) {
+            try {
+                $this->service->create(self::CLUB, ['label' => 'Status', 'type' => 'select', 'options' => 'A', 'optionColors' => $colors]);
+                $this->fail('accepted: ' . $colors);
+            } catch (ValidationException $e) {
+                $this->assertStringContainsString($message, $e->getMessage());
+            }
+        }
+    }
 }

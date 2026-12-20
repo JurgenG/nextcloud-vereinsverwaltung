@@ -353,7 +353,7 @@ class DunningServiceTest extends TestCase {
     }
 
     public function testTheLettersRenderAsAPdfWithOnePagePerPerson(): void {
-        if (!class_exists('TCPDF')) {
+        if (!\OCA\Verein\Service\Export\TcpdfLoader::load()) {
             $this->markTestSkipped('TCPDF not installed');
         }
         $this->member(10, 'Erika', 'Mustermann', false, 'Frau');

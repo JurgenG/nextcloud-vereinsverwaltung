@@ -30,9 +30,9 @@ Verein ──< Mitgliedschaft >── Person ── (optional) Nextcloud-Konto
 | `verein_user_roles` | wer hat welche Rolle in welchem Verein; `group_ids` (JSON, leer = ganzer Verein): nur für die Mitglieder dieser Gruppen (Abteilungsleitungen). Eine solche Zuweisung gibt nur `verein.member.view`/`verein.member.manage` weiter (`RoleService::SCOPABLE_PERMISSIONS`), und zwar für alle, die gerade in einer der Gruppen sind; `MemberScope` filtert Mitgliederliste, Einzelansicht, Gruppen, Statistik, Exporte, Datenauskunft und Bestandsmeldung, alles andere (Gruppen anlegen, Import, Übernahme aus anderen Vereinen) braucht das Recht für den ganzen Verein. |
 | `verein_groups` | Gruppen eines Vereins, z. B. Trainingsgruppen (keine Nextcloud-Gruppen, die meisten Mitglieder haben kein Konto); `fee_rate_id`: Beitragskategorie, die Mitglieder der Gruppe zusätzlich zahlen |
 | `verein_group_members` | je Aufenthalt eines Mitglieds in einer Gruppe eine Zeile mit Ein- und Austritt; Zeiträume derselben Person in derselben Gruppe dürfen sich nicht überschneiden; `fee_rate_id`: eigene Beitragskategorie des Mitglieds in dieser Gruppe statt der der Gruppe (leer = die der Gruppe) |
-| `verein_custom_fields` | Eigene Felder eines Vereins: Name, Art (`text`, `number`, `date`, `select`, `multiselect`, `checkbox`), Auswahlmöglichkeiten (JSON), Pflichtfeld, in der Liste anzeigen, Reihenfolge, `section_id` (leer = kein Bereich) |
+| `verein_custom_fields` | Eigene Felder eines Vereins: Name, Art (`text`, `longtext`, `number`, `date`, `select`, `multiselect`, `checkbox`), Auswahlmöglichkeiten (JSON), `option_colors` (JSON: Möglichkeit → Farbname aus `CustomField::COLORS`, wie die Farbe aussieht, legt `ChoiceLabels.vue` fest), Pflichtfeld, in der Liste anzeigen, Reihenfolge, `section_id` (leer = kein Bereich) |
 | `verein_custom_sections` | Bereiche der eigenen Felder: Name, Reihenfolge, `view_roles`/`edit_roles` (Rollen-IDs als JSON). Felder eines Bereichs sehen nur Rollen aus einer der beiden Listen, ändern nur Rollen aus `edit_roles` (plus `verein.member.manage`); wer `verein.club.manage` hat, sieht alles (`RoleService::sectionRoleIds()`, `CustomFieldService::access()`). Was jemand nicht sehen darf, verlässt den Server nicht (Liste, Formular, CSV-Export, Datenexport eines Mitglieds); Werte nicht änderbarer Felder werden beim Speichern und im Import ignoriert. Nur leere Bereiche lassen sich löschen. |
-| `verein_custom_values` | Wert eines eigenen Feldes je Verein und Person, als Text normiert (Zahl mit Punkt, Datum JJJJ-MM-TT, Mehrfachauswahl als JSON-Liste in der Reihenfolge der Möglichkeiten, Ja/Nein als „1“); gelöscht bei Austritt aus dem Verein, beim Anonymisieren und mit dem Feld |
+| `verein_custom_values` | Wert eines eigenen Feldes je Verein und Person, als Text normiert (mehrzeiliger Text bis 5000 Zeichen mit `\n`, Zahl mit Punkt, Datum JJJJ-MM-TT, Mehrfachauswahl als JSON-Liste in der Reihenfolge der Möglichkeiten, Ja/Nein als „1“); gelöscht bei Austritt aus dem Verein, beim Anonymisieren und mit dem Feld |
 | `verein_audit_log` | Änderungsprotokoll: wer hat wann was geändert (siehe „Änderungsprotokoll“) |
 
 ## Rechte
@@ -77,6 +77,8 @@ rollt den ganzen Lauf zurück. Die Rechte entsprechen dem Einzelbearbeiten: erre
 (sonst „nicht gefunden“), Gruppen nur die eigenen, Beitragskategorie nur mit dem Recht für den ganzen Verein, eigene Felder
 nur die änderbaren aus `CustomFieldService::access()`. Geschrieben wird über die normalen Wege (`saveValues`,
 `ClubGroupService::addMember`, `MemberService::setFeeRate` mit Sperre und Protokoll). Höchstens 5000 Mitglieder je Lauf.
+Bei einer Mehrfachauswahl bestimmt `mode`, ob die Werte ersetzt (`set`, Standard der API), ergänzt (`add`, Standard im Dialog) oder
+entfernt (`remove`) werden; bei `add` und `remove` bleiben die übrigen Werte des Mitglieds stehen (#83).
 Welche Mitglieder ausgewählt werden, regeln die Filter der Liste; eigene Regeln braucht die Aktion nicht.
 
 ## Mitglieder deaktivieren
@@ -336,8 +338,11 @@ E-Mail-Adresse für Vorabankündigungen.
 - PDF-Export: TCPDF aus `vendor/` (im Release-Archiv enthalten, aus dem Quellcode `composer install --no-dev`); fehlt es,
   antwortet der Export mit 503 und einem Hinweis. Hat eine andere App schon eine `TCPDF`-Klasse geladen, wird diese
   benutzt statt die eigene ein zweites Mal zu deklarieren (sonst PHP-Fatal-Error).
+  TCPDF 7 ist eine Schicht über den Paketen `tc-lib-*`: `Service/Export/TcpdfLoader` meldet nur deren Klassen an, nicht
+  Composers ganzen Autoloader (der in einer Entwicklungsumgebung auch `OCP\` auf die Test-Stubs zeigen lässt), und setzt
+  die eigene Schrift als Standard. `PdfExporterTest` prüft, was auf den Seiten steht, nicht nur, dass ein PDF entsteht.
 - Release-Archiv: `scripts/build-archive.sh` (von `release.yml` und dem CI-Job `archive` benutzt) - gebautes Frontend,
-  Produktions-Abhängigkeiten, TCPDF ohne Beispiele und ohne die ungenutzten Schriften (nur DejaVu Sans normal/fett und Helvetica), keine Dev-Dateien.
+  Produktions-Abhängigkeiten, TCPDF und `tc-lib-*` ohne Beispiele und Werkzeuge, die Schriften aus `fonts/`, keine Dev-Dateien.
   Der CI-Job entpackt genau dieses Archiv in ein separates `custom_apps/` einer frischen Nextcloud, aktiviert es und lässt
   Smoke-Test und Hintergrundjobs über Webcron laufen.
 - Übersetzungen: englische Quelltexte, Deutsch in `l10n/de.json` (einzige von Hand gepflegte Datei, `php scripts/l10n.php build`
@@ -353,7 +358,7 @@ E-Mail-Adresse für Vorabankündigungen.
   `js/format.js` (Nextclouds Gebietsschema des Kontos), in PHP `L10n\Formats` (mit der Erweiterung intl nach ICU, sonst
   deutsch bzw. englisch). Gespeicherte Werte bleiben intern (Anrede `Herr`/`Frau`/`Divers`/`Firma`, Funktion
   `member`/`treasurer`/`admin`); Oberfläche und CSV-Export zeigen die Bezeichnung, der Import nimmt beides an.
-- PDFs nutzen DejaVu Sans (als Teilmenge eingebettet), damit auch Namen wie „Łukasz“ oder kyrillische korrekt erscheinen;
+- PDFs nutzen DejaVu Sans (aus `fonts/`, als Teilmenge eingebettet), damit auch Namen wie „Łukasz“ oder kyrillische korrekt erscheinen;
   Tabellenzellen stauchen zu lange Texte, statt überzulaufen.
 - API-Übersicht: `docs/API.md` wird aus den Routen erzeugt (`php scripts/ApiDocs.php`), ein Test hält sie aktuell.
 

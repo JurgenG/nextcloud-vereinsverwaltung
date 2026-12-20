@@ -10,7 +10,7 @@
     ],
     "require": {
         "php": ">=8.2",
-        "tecnickcom/tcpdf": "^6.10"
+        "tecnickcom/tcpdf": "^7.0.34"
     },
     "require-dev": {
         "phpunit/phpunit": "^10.5",
@@ -35,12 +35,5 @@
         "test": "phpunit --configuration phpunit.xml"
     },
     "minimum-stability": "dev",
-    "prefer-stable": true,
-    "config": {
-        "audit": {
-            "ignore": {
-                "PKSA-2q83-1815-s24b": "TCPDF SSRF via redirects when TCPDF itself loads remote resources (GHSA-w76r-cf73-c2vx). Not reachable here: PdfExporter never passes a URL or HTML to TCPDF; the only image (club logo) is fetched by ClubLogo through Nextcloud's HTTP client and handed over as data ('@...'). Remove once TCPDF 7 is adopted."
-            }
-        }
-    }
+    "prefer-stable": true
 }

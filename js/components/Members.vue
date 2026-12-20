@@ -281,13 +281,24 @@
               <input type="checkbox" :checked="formData.custom[f.id] === '1'" :disabled="!f.editable" @change="formData.custom[f.id] = $event.target.checked ? '1' : ''" />
               <span>{{ f.label }}</span>
             </label>
+            <NcTextArea
+              v-else-if="f.type === 'longtext'"
+              class="long-text-field"
+              :model-value="formData.custom[f.id] ?? ''"
+              @update:model-value="formData.custom[f.id] = $event"
+              :label="fieldLabel(f)"
+              :maxlength="MAX_LONG_TEXT"
+              :disabled="!f.editable"
+              resize="vertical"
+              rows="4"
+            />
             <NcTextField
               v-else
               :model-value="formData.custom[f.id] ?? ''"
               @update:model-value="formData.custom[f.id] = $event"
               :type="f.type === 'number' ? 'number' : 'text'"
               :label="fieldLabel(f)"
-              :maxlength="f.type === 'text' ? 500 : undefined"
+              :maxlength="f.type === 'text' ? MAX_TEXT : undefined"
               :disabled="!f.editable"
             />
           </template>
@@ -453,6 +464,7 @@
               </th>
               <th v-if="anyPhoto" class="photo-col"><span class="hidden-visually">{{ t('verein', 'Photo') }}</span></th>
               <th :aria-sort="ariaSort('number')"><button type="button" class="sort-header" @click="setSort('number')">{{ t('verein', '#') }}<span class="sort-indicator" aria-hidden="true">{{ sortIndicator('number') }}</span></button></th>
+              <th v-for="f in labelFields" :key="'cl' + f.id">{{ f.label }}</th>
               <th :aria-sort="ariaSort('name')"><button type="button" class="sort-header" @click="setSort('name')">{{ t('verein', 'Name') }}<span class="sort-indicator" aria-hidden="true">{{ sortIndicator('name') }}</span></button></th>
               <th :aria-sort="ariaSort('email')"><button type="button" class="sort-header" @click="setSort('email')">{{ t('verein', 'Email') }}<span class="sort-indicator" aria-hidden="true">{{ sortIndicator('email') }}</span></button></th>
               <th :aria-sort="ariaSort('phone')"><button type="button" class="sort-header" @click="setSort('phone')">{{ t('verein', 'Phone') }}<span class="sort-indicator" aria-hidden="true">{{ sortIndicator('phone') }}</span></button></th>
@@ -481,6 +493,8 @@
                 <img v-if="member.photo" :src="photoUrl(member, true)" class="photo-thumb" alt="" loading="lazy">
               </td>
               <td>{{ member.memberNumber || member.id }}</td>
+              <!-- fields with colored choices come first, they are meant to be seen at a glance (#83) -->
+              <td v-for="f in labelFields" :key="'cl' + f.id"><ChoiceLabels :field="f" :value="(member.custom || {})[f.id]" /></td>
               <td>{{ displayName(member) }}</td>
               <td>{{ member.email }}</td>
               <td>{{ member.phone || '-' }}</td>
@@ -492,7 +506,11 @@
               <td>{{ member.age !== null && member.age !== undefined ? n('verein', '%n year', '%n years', member.age) : '-' }}</td>
               <td>{{ member.membershipYears !== null && member.membershipYears !== undefined ? n('verein', '%n year', '%n years', member.membershipYears) : '-' }}</td>
               <td v-if="groupOptions.length">{{ (member.groups || []).join(', ') || '–' }}</td>
-              <td v-for="f in customListFields" :key="'cf' + f.id">{{ formatFieldValue(f.type, (member.custom || {})[f.id]) }}</td>
+              <td v-for="f in customListFields" :key="'cf' + f.id">
+                <!-- a row stays one line high: the beginning of a long text, all of it as the tooltip -->
+                <div v-if="f.type === 'longtext' && (member.custom || {})[f.id]" class="long-text-cell" :title="member.custom[f.id]">{{ member.custom[f.id] }}</div>
+                <template v-else>{{ formatFieldValue(f.type, (member.custom || {})[f.id]) }}</template>
+              </td>
               <td>
                 <!-- position plus the status where it is not simply "active" (one column less, so the list fits) -->
                 <div class="status-cell">
@@ -606,13 +624,15 @@ import { extractErrorMessage } from '../errorMessage'
 import { t, n, getLanguage } from '@nextcloud/l10n'
 import { formatMoney, formatDate } from '../format'
 import { hasAgeTiers, intervalLabel } from '../feeRates'
-import { formatFieldValue, customValues, valueList, fieldFilterOptions, matchesFieldFilter } from '../customFields'
+import { MAX_TEXT, MAX_LONG_TEXT, formatFieldValue, customValues, valueList, hasColors, fieldFilterOptions, matchesFieldFilter } from '../customFields'
 import { absoluteUrl } from '../absoluteUrl'
 import { currentClub, can, clubState } from '../store/club'
+import ChoiceLabels from './ChoiceLabels.vue'
 import NcActionButton from '@nextcloud/vue/components/NcActionButton'
 import NcActions from '@nextcloud/vue/components/NcActions'
 import NcButton from '@nextcloud/vue/components/NcButton'
 import NcCheckboxRadioSwitch from '@nextcloud/vue/components/NcCheckboxRadioSwitch'
+import NcTextArea from '@nextcloud/vue/components/NcTextArea'
 import NcTextField from '@nextcloud/vue/components/NcTextField'
 import NcSelect from '@nextcloud/vue/components/NcSelect'
 import NcSelectUsers from '@nextcloud/vue/components/NcSelectUsers'
@@ -660,10 +680,12 @@ const emptyFormData = () => ({
 export default {
   name: 'Members',
   components: {
+    ChoiceLabels,
     NcActionButton,
     NcActions,
     NcButton,
     NcCheckboxRadioSwitch,
+    NcTextArea,
     NcTextField,
     NcSelect,
     NcSelectUsers,
@@ -833,7 +855,8 @@ export default {
 
     // the club's own fields (form, list columns)
     const customFields = ref([])
-    const customListFields = computed(() => customFields.value.filter(f => f.showInList))
+    const customListFields = computed(() => customFields.value.filter(f => f.showInList && !hasColors(f)))
+    const labelFields = computed(() => customFields.value.filter(f => f.showInList && hasColors(f)))
     // fields without a section first, then one group per section in the order of their fields
     const customGroups = computed(() => {
       const groups = new Map([['none', { key: 'none', name: null, fields: [] }]])
@@ -1348,9 +1371,12 @@ export default {
       sortIndicator,
       customFields,
       customListFields,
+      labelFields,
       customGroups,
       fieldLabel,
       formatFieldValue,
+      MAX_TEXT,
+      MAX_LONG_TEXT,
       displayName,
       roleLabel,
       saveMember,
@@ -1486,6 +1512,7 @@ export default {
   .account-link :deep(.vs__search .input-field__main-wrapper) { --default-clickable-area: 34px; }
 
   .date-field .form-input { width: 100%; }
+  .long-text-field { grid-column: 1 / -1; }
 }
 
 .form-subheader {
@@ -1724,6 +1751,13 @@ export default {
       }
     }
   }
+}
+
+.long-text-cell {
+  max-width: 260px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .office { color: var(--color-text-maxcontrast); margin-left: 6px; white-space: nowrap; }

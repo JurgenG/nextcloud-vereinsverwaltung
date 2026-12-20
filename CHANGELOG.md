@@ -4,6 +4,30 @@ Alle wichtigen Änderungen dieser App. Das Format folgt [Keep a Changelog](https
 
 ---
 
+## [1.29.1] - 2026-12-20
+
+### 🔧 Geändert
+- **PDF-Export mit TCPDF 7:** Der Sicherheitshinweis zu TCPDF 6 ([GHSA-w76r-cf73-c2vx](https://github.com/tecnickcom/TCPDF/security/advisories/GHSA-w76r-cf73-c2vx)) betraf die App nicht, musste aber ausgenommen werden; die Ausnahme ist wieder entfernt. Mitglieder- und Beitragsliste, Mahnschreiben und Mitgliedsbestätigung sehen aus wie bisher. In den beiden Listen entfallen nur die leeren Linien am oberen und unteren Seitenrand, und „Seite 2 von 2“ steht jetzt wirklich rechtsbündig.
+- Die Schrift DejaVu Sans liegt jetzt in der App selbst (`fonts/`), weil TCPDF 7 keine Schriften mehr mitliefert.
+
+---
+
+## [1.29.0] - 2026-12-20
+
+### ✨ Neu
+- **Farbige Status-Label** ([#83](https://github.com/ghostsailorgit/nextcloud-vereinsverwaltung/issues/83)): Bei eigenen Feldern der Art „Auswahl“ und „Mehrfachauswahl“ lässt sich jeder Möglichkeit eine Farbe geben, z. B. für einen Bearbeitungsstatus wie „Adresse prüfen“ oder „Begrüßungsschreiben fehlt“. Solche Felder stehen in der Mitgliederliste als farbige Label ganz vorne, gleich nach der Mitgliedsnummer. Filtern lässt sich danach wie bisher über „Eigenes Feld“, und der Bereich des Feldes regelt, wer die Label sieht und ändert.
+- **Sammeländerung bei Mehrfachauswahl:** „Eigenes Feld setzen“ kann Werte jetzt hinzufügen oder entfernen, ohne die anderen Werte der Mitglieder anzutasten. Bisher wurden immer alle Werte ersetzt; das geht weiterhin über „Alle Werte ersetzen“. Voreingestellt ist Hinzufügen. Per API: `mode` = `add`, `remove` oder `set` (Standard) bei `POST /members/bulk`.
+
+---
+
+## [1.28.0] - 2026-12-20
+
+### ✨ Neu
+- **Mehrzeiliger Text als eigenes Feld** ([#82](https://github.com/ghostsailorgit/nextcloud-vereinsverwaltung/issues/82)): Unter „Eigene Felder“ gibt es die neue Feldart „Mehrzeiliger Text“, z. B. für Bemerkungen zu einem Mitglied (bis 5000 Zeichen, Zeilenumbrüche bleiben erhalten). Wie bei jedem eigenen Feld bestimmt der Bereich, welche Rollen es sehen und ändern dürfen. In der Mitgliederliste steht der Anfang des Textes, der ganze erscheint beim Darüberfahren. Filter („enthält …“), Sammeländerung, CSV-Export und -Import und der Platzhalter in der Mitgliedsbestätigung funktionieren wie bei den anderen Feldern.
+- **Wichtig bei internen Bemerkungen:** Ein Mitglied mit verknüpftem Konto sieht eigene Felder unter „Meine Daten“. Für Notizen, die nur der Vorstand sehen soll, einen Bereich anlegen und dort die Sichtbarkeit für das Mitglied ausschalten. In der Datenauskunft, die der Verein für ein Mitglied erstellt, stehen sie trotzdem.
+
+---
+
 ## [1.27.2] - 2026-12-14
 
 ### 🐛 Behoben

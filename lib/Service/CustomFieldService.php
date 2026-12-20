@@ -24,7 +24,7 @@ use OCP\IL10N;
 /**
  * Fields each club defines for its members itself (licence, pass number, instrument, grade, ...), so that a new kind of
  * information needs no new version of the app. Values are stored per club and member as text, normalised by type:
- * number with a dot, date as YYYY-MM-DD, a select's exact choice, a multiple selection as a JSON list of exact choices
+ * a text with several lines with "\n" between them, number with a dot, date as YYYY-MM-DD, a select's exact choice, a multiple selection as a JSON list of exact choices
  * (in the order of the field's choices), a checkbox as "1" (unchecked = no value).
  *
  * Values are personal data: they belong to the member's record ("My data", data export), are removed when the person
@@ -40,6 +40,8 @@ class CustomFieldService {
     private const MAX_OPTIONS = 100;
     private const MAX_OPTION = 100;
     private const MAX_TEXT = 500;
+    /** characters of a text with several lines, e.g. remarks */
+    private const MAX_LONG_TEXT = 5000;
     public const MAX_FIELDS = 50;
     public const MAX_SECTIONS = 20;
 
@@ -476,8 +478,14 @@ class CustomFieldService {
                 if ($text === '') {
                     return null;
                 }
-                if (mb_strlen($text) > self::MAX_TEXT) {
-                    throw new ValidationException($this->l->t('%1$s may have at most %2$s characters', [$field->getLabel(), self::MAX_TEXT]));
+                $max = self::MAX_TEXT;
+                if ($field->getType() === 'longtext') {
+                    $max = self::MAX_LONG_TEXT;
+                    // browsers send CRLF in form data: one kind of line break, so that an unchanged text stays unchanged
+                    $text = str_replace(["\r\n", "\r"], "\n", $text);
+                }
+                if (mb_strlen($text) > $max) {
+                    throw new ValidationException($this->l->t('%1$s may have at most %2$s characters', [$field->getLabel(), $max]));
                 }
                 return $text;
         }
@@ -583,6 +591,8 @@ class CustomFieldService {
         $field->setLabel($label);
         $field->setType($type);
         $field->setOptions(in_array($type, CustomField::CHOICE_TYPES, true) ? json_encode($options, JSON_UNESCAPED_UNICODE) : null);
+        $colors = in_array($type, CustomField::CHOICE_TYPES, true) ? $this->optionColors($data['optionColors'] ?? $field->getOptionColorMap(), $options) : [];
+        $field->setOptionColors($colors === [] ? null : json_encode((object)$colors, JSON_UNESCAPED_UNICODE));
         $field->setRequired($this->bool($data['required'] ?? $field->getRequired() ?? false));
         $field->setShowInList($this->bool($data['showInList'] ?? $field->getShowInList() ?? false));
         if (array_key_exists('sortOrder', $data) && is_numeric($data['sortOrder'])) {
@@ -696,6 +706,40 @@ class CustomFieldService {
         }
         if (count($out) > self::MAX_OPTIONS) {
             throw new ValidationException($this->l->t('A selection may have at most %s choices', [self::MAX_OPTIONS]));
+        }
+        return $out;
+    }
+
+    /**
+     * The colors of the choices: choice => color name, or that as JSON. Colors of choices the field does not have are
+     * dropped (a choice that was removed or renamed), no or an empty color = none.
+     *
+     * @param string[] $options the field's choices
+     * @return array<array-key, string>
+     * @throws ValidationException
+     */
+    private function optionColors(mixed $raw, array $options): array {
+        if (is_string($raw)) {
+            $raw = $raw === '' ? [] : json_decode($raw, true);
+        }
+        if (!is_array($raw)) {
+            throw new ValidationException($this->l->t('The colors of the choices could not be read'));
+        }
+        $byKey = [];
+        foreach ($raw as $option => $color) {
+            if ($color === null || $color === '') {
+                continue;
+            }
+            if (!in_array($color, CustomField::COLORS, true)) {
+                throw new ValidationException($this->l->t('Unknown color'));
+            }
+            $byKey[mb_strtolower(trim((string)$option))] = $color;
+        }
+        $out = [];
+        foreach ($options as $option) {
+            if (isset($byKey[mb_strtolower($option)])) {
+                $out[$option] = $byKey[mb_strtolower($option)];
+            }
         }
         return $out;
     }

@@ -9,6 +9,7 @@ import { formatDate } from './format'
 export function fieldTypeOptions() {
   return [
     { id: 'text', label: t('verein', 'Text') },
+    { id: 'longtext', label: t('verein', 'Text with several lines') },
     { id: 'number', label: t('verein', 'Number') },
     { id: 'date', label: t('verein', 'Date') },
     { id: 'select', label: t('verein', 'Selection') },
@@ -17,12 +18,41 @@ export function fieldTypeOptions() {
   ]
 }
 
+// characters a text can have (CustomFieldService::MAX_TEXT, MAX_LONG_TEXT)
+export const MAX_TEXT = 500
+export const MAX_LONG_TEXT = 5000
+
 export function fieldTypeLabel(type) {
   return fieldTypeOptions().find(o => o.id === type)?.label || type
 }
 
 // types whose value is one or several of the field's choices (CustomField::CHOICE_TYPES)
 export const CHOICE_TYPES = ['select', 'multiselect']
+
+// the colors a choice can have (CustomField::COLORS); ChoiceLabels.vue defines what they look like
+export function colorOptions() {
+  return [
+    { id: 'red', label: t('verein', 'Red') },
+    { id: 'orange', label: t('verein', 'Orange') },
+    { id: 'yellow', label: t('verein', 'Yellow') },
+    { id: 'green', label: t('verein', 'Green') },
+    { id: 'teal', label: t('verein', 'Teal') },
+    { id: 'blue', label: t('verein', 'Blue') },
+    { id: 'purple', label: t('verein', 'Purple') },
+    { id: 'gray', label: t('verein', 'Gray') },
+  ]
+}
+
+/** The color name of a choice, '' if it has none. */
+export function choiceColor(field, choice) {
+  const colors = field?.optionColors || {}
+  return Object.hasOwn(colors, choice) ? colors[choice] : ''
+}
+
+/** A selection whose choices have colors is shown as labels, right at the beginning of the member list (#83). */
+export function hasColors(field) {
+  return CHOICE_TYPES.includes(field?.type) && Object.keys(field.optionColors || {}).length > 0
+}
 
 /**
  * The choices of a multiple selection, stored as a JSON list (CustomField::valueList()); a value that is no list,

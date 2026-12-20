@@ -591,6 +591,7 @@ class MemberController extends Controller {
             $params = [
                 'fieldId' => $this->request->getParam('fieldId'),
                 'value' => $this->request->getParam('value'),
+                'mode' => $this->request->getParam('mode'),
                 'onlyEmpty' => in_array((string)$this->request->getParam('onlyEmpty', ''), ['1', 'true'], true),
                 'groupId' => $this->request->getParam('groupId'),
                 'joinedOn' => $this->request->getParam('joinedOn'),
