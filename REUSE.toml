@@ -21,3 +21,14 @@ SPDX-FileCopyrightText = [
     "2026 The Nextcloud Vereinsverwaltung contributors <https://github.com/ghostsailorgit/nextcloud-vereinsverwaltung>",
 ]
 SPDX-License-Identifier = "AGPL-3.0-only"
+
+# DejaVu Sans for the PDF export, converted to TCPDF's format (fonts/README.md)
+[[annotations]]
+path = ["fonts/*.json", "fonts/*.z"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = [
+    "2003 Bitstream, Inc.",
+    "2006 Tavmjong Bah",
+    "DejaVu changes are in public domain <https://dejavu-fonts.github.io>",
+]
+SPDX-License-Identifier = "LicenseRef-DejaVu"

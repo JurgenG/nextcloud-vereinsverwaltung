@@ -27,7 +27,7 @@ Stand: Version 1.29.0. Die Reihenfolge ist keine Zusage, sondern die aktuelle Ab
 
 ## Als Nächstes
 
-- Umstieg auf TCPDF 7 für den PDF-Export (TCPDF 6 hat einen Sicherheitshinweis, der die App nicht betrifft, aber in `composer.json` ausgenommen werden musste).
+- PDF-Export langfristig direkt auf `tc-lib-pdf` umstellen: TCPDF 7 ist nur noch eine Übergangsschicht darüber und selbst als veraltet markiert.
 - Wünsche aus den Issues.
 
 ## Ideen ohne Termin

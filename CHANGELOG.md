@@ -4,6 +4,14 @@ Alle wichtigen Änderungen dieser App. Das Format folgt [Keep a Changelog](https
 
 ---
 
+## [1.29.1] - 2026-12-20
+
+### 🔧 Geändert
+- **PDF-Export mit TCPDF 7:** Der Sicherheitshinweis zu TCPDF 6 ([GHSA-w76r-cf73-c2vx](https://github.com/tecnickcom/TCPDF/security/advisories/GHSA-w76r-cf73-c2vx)) betraf die App nicht, musste aber ausgenommen werden; die Ausnahme ist wieder entfernt. Mitglieder- und Beitragsliste, Mahnschreiben und Mitgliedsbestätigung sehen aus wie bisher. In den beiden Listen entfallen nur die leeren Linien am oberen und unteren Seitenrand, und „Seite 2 von 2“ steht jetzt wirklich rechtsbündig.
+- Die Schrift DejaVu Sans liegt jetzt in der App selbst (`fonts/`), weil TCPDF 7 keine Schriften mehr mitliefert.
+
+---
+
 ## [1.29.0] - 2026-12-20
 
 ### ✨ Neu
