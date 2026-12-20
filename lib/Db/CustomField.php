@@ -19,6 +19,8 @@ use OCP\AppFramework\Db\Entity;
  * @method void setType(string $type)
  * @method ?string getOptions()
  * @method void setOptions(?string $options)
+ * @method ?string getOptionColors()
+ * @method void setOptionColors(?string $optionColors)
  * @method ?bool getRequired()
  * @method void setRequired(?bool $required)
  * @method ?bool getShowInList()
@@ -35,11 +37,15 @@ class CustomField extends Entity implements JsonSerializable {
     /** types whose value is one or several of the field's choices */
     public const CHOICE_TYPES = ['select', 'multiselect'];
 
+    /** names of the colors a choice can have; what they look like is the frontend's business (ChoiceLabels.vue) */
+    public const COLORS = ['red', 'orange', 'yellow', 'green', 'teal', 'blue', 'purple', 'gray'];
+
     protected int $clubId = 0;
     protected string $label = '';
     // null defaults, see the note on entity dirty tracking in CLAUDE.md (rule 7)
     protected ?string $type = null;
     protected ?string $options = null;
+    protected ?string $optionColors = null;
     protected ?bool $required = null;
     protected ?bool $showInList = null;
     protected ?int $sortOrder = null;
@@ -59,6 +65,12 @@ class CustomField extends Entity implements JsonSerializable {
     public function getOptionList(): array {
         $list = json_decode((string)$this->options, true);
         return is_array($list) ? array_values(array_map('strval', $list)) : [];
+    }
+
+    /** @return array<array-key, string> choice => color name, only for choices that have one (a choice like "2026" is an int key) */
+    public function getOptionColorMap(): array {
+        $map = json_decode((string)$this->optionColors, true);
+        return is_array($map) ? array_filter($map, fn ($color) => in_array($color, self::COLORS, true)) : [];
     }
 
     /**
@@ -85,6 +97,8 @@ class CustomField extends Entity implements JsonSerializable {
             'label' => $this->label,
             'type' => $this->type ?? 'text',
             'options' => $this->getOptionList(),
+            // an object even when empty
+            'optionColors' => (object)$this->getOptionColorMap(),
             'required' => (bool)$this->required,
             'showInList' => (bool)$this->showInList,
             'sortOrder' => (int)$this->sortOrder,

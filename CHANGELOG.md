@@ -4,6 +4,14 @@ Alle wichtigen Änderungen dieser App. Das Format folgt [Keep a Changelog](https
 
 ---
 
+## [1.29.0] - 2026-12-20
+
+### ✨ Neu
+- **Farbige Status-Label** ([#83](https://github.com/ghostsailorgit/nextcloud-vereinsverwaltung/issues/83)): Bei eigenen Feldern der Art „Auswahl“ und „Mehrfachauswahl“ lässt sich jeder Möglichkeit eine Farbe geben, z. B. für einen Bearbeitungsstatus wie „Adresse prüfen“ oder „Begrüßungsschreiben fehlt“. Solche Felder stehen in der Mitgliederliste als farbige Label ganz vorne, gleich nach der Mitgliedsnummer. Filtern lässt sich danach wie bisher über „Eigenes Feld“, und der Bereich des Feldes regelt, wer die Label sieht und ändert.
+- **Sammeländerung bei Mehrfachauswahl:** „Eigenes Feld setzen“ kann Werte jetzt hinzufügen oder entfernen, ohne die anderen Werte der Mitglieder anzutasten. Bisher wurden immer alle Werte ersetzt; das geht weiterhin über „Alle Werte ersetzen“. Voreingestellt ist Hinzufügen. Per API: `mode` = `add`, `remove` oder `set` (Standard) bei `POST /members/bulk`.
+
+---
+
 ## [1.28.0] - 2026-12-20
 
 ### ✨ Neu

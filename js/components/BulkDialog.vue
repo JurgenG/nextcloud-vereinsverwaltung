@@ -31,8 +31,8 @@
             v-model="choice"
             :options="field.options || []"
             :multiple="field.type === 'multiselect'"
-            :input-label="t('verein', 'New value')"
-            :placeholder="t('verein', 'Empty (remove the value)')"
+            :input-label="field.type === 'multiselect' ? t('verein', 'Values') : t('verein', 'New value')"
+            :placeholder="field.type === 'multiselect' && mode !== 'set' ? t('verein', 'Select…') : t('verein', 'Empty (remove the value)')"
           />
           <div v-else-if="field.type === 'date'" class="form-group">
             <label :for="'bulk-date-' + field.id">{{ t('verein', 'New value') }}</label>
@@ -55,7 +55,14 @@
             :placeholder="t('verein', 'Empty (remove the value)')"
             @update:model-value="text = $event"
           />
-          <NcCheckboxRadioSwitch v-model="onlyEmpty">
+          <!-- "set" replaces all choices a member has, so adding is the default (#83) -->
+          <fieldset v-if="field.type === 'multiselect'" class="bulk-mode">
+            <legend class="hidden-visually">{{ t('verein', 'What to do with the chosen values') }}</legend>
+            <NcCheckboxRadioSwitch v-model="mode" type="radio" name="bulk-mode" value="add">{{ t('verein', 'Add, keep the other values') }}</NcCheckboxRadioSwitch>
+            <NcCheckboxRadioSwitch v-model="mode" type="radio" name="bulk-mode" value="remove">{{ t('verein', 'Remove, keep the other values') }}</NcCheckboxRadioSwitch>
+            <NcCheckboxRadioSwitch v-model="mode" type="radio" name="bulk-mode" value="set">{{ t('verein', 'Replace all values') }}</NcCheckboxRadioSwitch>
+          </fieldset>
+          <NcCheckboxRadioSwitch v-if="field.type !== 'multiselect' || mode === 'set'" v-model="onlyEmpty">
             {{ t('verein', 'Only where the field is not filled in yet') }}
           </NcCheckboxRadioSwitch>
         </template>
@@ -155,6 +162,7 @@ export default {
     const text = ref('')
     const choice = ref(null)
     const checked = ref(true)
+    const mode = ref('add')
     const onlyEmpty = ref(false)
     const groupId = ref(null)
     const joinedOn = ref(today())
@@ -167,7 +175,9 @@ export default {
       feeRate: t('verein', 'Set the fee category'),
     })[props.action] || '')
     const ready = computed(() => {
-      if (props.action === 'field') return !!field.value
+      if (props.action === 'field') {
+        return !!field.value && (field.value.type !== 'multiselect' || mode.value === 'set' || (choice.value || []).length > 0)
+      }
       if (props.action === 'group') return !!groupId.value && !!joinedOn.value
       return props.action === 'feeRate'
     })
@@ -178,6 +188,7 @@ export default {
       text.value = ''
       choice.value = null
       checked.value = true
+      mode.value = 'add'
       onlyEmpty.value = false
       groupId.value = null
       joinedOn.value = today()
@@ -185,13 +196,14 @@ export default {
     }
     watch(() => props.action, reset)
     // any change of the choice makes the preview outdated
-    watch([fieldId, text, choice, checked, onlyEmpty, groupId, joinedOn, feeRateId], () => { preview.value = null })
+    watch([fieldId, text, choice, checked, mode, onlyEmpty, groupId, joinedOn, feeRateId], () => { preview.value = null })
     watch(fieldId, () => {
       text.value = ''
       choice.value = field.value?.type === 'multiselect' ? [] : null
       checked.value = true
     })
 
+    const fieldMode = computed(() => (field.value?.type === 'multiselect' ? mode.value : 'set'))
     const value = () => {
       const f = field.value
       if (!f) return ''
@@ -212,7 +224,7 @@ export default {
       busy.value = true
       try {
         const payload = { action: props.action, memberIds: JSON.stringify(props.memberIds), apply: apply ? 1 : 0 }
-        if (props.action === 'field') Object.assign(payload, { fieldId: fieldId.value, value: value(), onlyEmpty: onlyEmpty.value ? 1 : 0 })
+        if (props.action === 'field') Object.assign(payload, { fieldId: fieldId.value, value: value(), mode: fieldMode.value, onlyEmpty: onlyEmpty.value && fieldMode.value === 'set' ? 1 : 0 })
         if (props.action === 'group') Object.assign(payload, { groupId: groupId.value, joinedOn: joinedOn.value })
         if (props.action === 'feeRate') payload.feeRateId = feeRateId.value || ''
         const result = (await api.post('members/bulk', payload)).data.data
@@ -229,7 +241,7 @@ export default {
       }
     }
 
-    return { t, n, MAX_LONG_TEXT, busy, preview, fieldId, field, text, choice, checked, onlyEmpty, groupId, joinedOn, feeRateId, title, ready, notes, hiddenNotes, close, run }
+    return { t, n, MAX_LONG_TEXT, busy, preview, fieldId, field, text, choice, checked, mode, onlyEmpty, groupId, joinedOn, feeRateId, title, ready, notes, hiddenNotes, close, run }
   },
 }
 </script>
@@ -241,6 +253,7 @@ export default {
   gap: 12px;
   padding-bottom: 8px;
 }
+.bulk-mode { margin: 0; padding: 0; border: 0; }
 .bulk-notes {
   margin: 0;
   padding-left: 20px;

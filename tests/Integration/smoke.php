@@ -122,6 +122,16 @@ if ($mode === 'run') {
     check($import->plan($clubId, $exported, true)['counts'] === ['ok' => 1, 'error' => 0, 'duplicate' => 0], 'an exported text with line breaks is one line of the import');
     $customFields->delete($clubId, $remarks->getId());
     check($customFields->valuesFor($clubId, $late->getId()) === [], 'deleting the field removes its values');
+    // #83: colored choices, added to and removed from several members at once
+    $status = $customFields->create($clubId, ['label' => 'CI Status', 'type' => 'multiselect', 'options' => "Adresse prüfen\nErledigt", 'optionColors' => '{"Adresse prüfen":"red"}']);
+    check($customFields->fields($clubId)[0]->getOptionColorMap() === ['Adresse prüfen' => 'red'], 'color of a choice stored (migration + entity)');
+    $customFields->saveValues($clubId, $late->getId(), [$status->getId() => '["Erledigt"]']);
+    $bulk = svc(\OCA\Verein\Service\MemberBulkService::class);
+    $added = $bulk->run($clubId, [$late->getId(), $former->getId()], 'field', ['fieldId' => $status->getId(), 'value' => '["Adresse prüfen"]', 'mode' => 'add'], true);
+    check($added['changed'] === 2 && $customFields->valuesFor($clubId, $late->getId())[$status->getId()] === '["Adresse prüfen","Erledigt"]', 'a label is added, the others stay');
+    $bulk->run($clubId, [$late->getId(), $former->getId()], 'field', ['fieldId' => $status->getId(), 'value' => '["Adresse prüfen"]', 'mode' => 'remove'], true);
+    check($customFields->valuesFor($clubId, $late->getId()) === [$status->getId() => '["Erledigt"]'] && $customFields->valuesFor($clubId, $former->getId()) === [], 'and removed again, the others stay');
+    $customFields->delete($clubId, $status->getId());
 
     $members->update($clubId, $late->getId(), ['name' => 'CI Spät', 'firstName' => 'Lea', 'joinDate' => '2025-10-15', 'birthDate' => '1990-05-05', 'gender' => 'W', 'role' => 'member']);
     // #68: only the leave date, checked against the revision of a fresh read (the row locks are real SQL on every database)

@@ -85,7 +85,7 @@ class CustomFieldController extends Controller {
      */
     #[RequirePermission('verein.club.manage')]
     public function create(): JSONResponse {
-        return $this->respond(fn () => $this->fields->create($this->clubId(), $this->params(['label', 'type', 'options', 'required', 'showInList', 'sortOrder', 'sectionId'])), 201);
+        return $this->respond(fn () => $this->fields->create($this->clubId(), $this->params(['label', 'type', 'options', 'optionColors', 'required', 'showInList', 'sortOrder', 'sectionId'])), 201);
     }
 
     /**
@@ -93,7 +93,7 @@ class CustomFieldController extends Controller {
      */
     #[RequirePermission('verein.club.manage')]
     public function update(int $id): JSONResponse {
-        return $this->respond(fn () => $this->fields->update($this->clubId(), $id, $this->params(['label', 'type', 'options', 'required', 'showInList', 'sortOrder', 'sectionId'])));
+        return $this->respond(fn () => $this->fields->update($this->clubId(), $id, $this->params(['label', 'type', 'options', 'optionColors', 'required', 'showInList', 'sortOrder', 'sectionId'])));
     }
 
     /**
