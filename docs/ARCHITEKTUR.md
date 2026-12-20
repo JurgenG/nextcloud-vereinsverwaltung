@@ -345,6 +345,10 @@ E-Mail-Adresse für Vorabankündigungen.
   Produktions-Abhängigkeiten, TCPDF und `tc-lib-*` ohne Beispiele und Werkzeuge, die Schriften aus `fonts/`, keine Dev-Dateien.
   Der CI-Job entpackt genau dieses Archiv in ein separates `custom_apps/` einer frischen Nextcloud, aktiviert es und lässt
   Smoke-Test und Hintergrundjobs über Webcron laufen.
+- App Store: Nach dem GitHub-Release signiert der Job `appstore` in `release.yml` das veröffentlichte Archiv und meldet es dem
+  Store (`scripts/appstore-upload.sh`, auch von Hand nutzbar); Vorabversionen (`-beta`) bleiben außen vor. Schlüssel und Token
+  liegen in der GitHub-Umgebung `appstore`, die nur Läufe für `v*`-Tags nutzen dürfen. Scheitert der Store, bleibt das
+  GitHub-Release bestehen; „Re-run failed jobs“ versucht es erneut.
 - Übersetzungen: englische Quelltexte, Deutsch in `l10n/de.json` (einzige von Hand gepflegte Datei, `php scripts/l10n.php build`
   erzeugt den Rest; `L10nTest` meldet Fehlendes). Oberfläche und Meldungen kommen in der Sprache des Nutzers; PHP-Klassen
   bekommen `IL10N` als optionales letztes Argument (sonst englisch über `L10n\SourceL10n`). `occ` bleibt englisch.

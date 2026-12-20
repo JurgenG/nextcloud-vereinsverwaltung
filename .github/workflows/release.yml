@@ -2,6 +2,7 @@ name: Release
 
 # Builds an installable app archive when a version tag is pushed (git tag v0.13.0-beta && git push --tags).
 # The archive contains the built frontend and the PDF library, so it can be unpacked into custom_apps/ as it is.
+# Stable versions are then signed and uploaded to the Nextcloud App Store (scripts/appstore-upload.sh).
 
 on:
   push:
@@ -56,3 +57,23 @@ jobs:
           generate_release_notes: true
           prerelease: ${{ contains(github.ref_name, '-') }}
           make_latest: ${{ steps.latest.outputs.latest }}
+
+  # A job of its own: if the store refuses or is down, the GitHub release stays, and "Re-run failed jobs" tries again.
+  # Key and token are in the environment "appstore", which only runs for v* tags can use.
+  appstore:
+    needs: release
+    if: ${{ !contains(github.ref_name, '-') }}  # no pre-releases
+    runs-on: ubuntu-latest
+    environment: appstore
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Sign the archive and upload it to the Nextcloud App Store
+        env:
+          APPSTORE_KEY: ${{ secrets.APPSTORE_KEY }}
+          APPSTORE_TOKEN: ${{ secrets.APPSTORE_TOKEN }}
+        run: scripts/appstore-upload.sh "${GITHUB_REF_NAME}"
