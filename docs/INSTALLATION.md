@@ -8,7 +8,7 @@ Es gibt drei Wege. Für die ersten beiden braucht es **keine Kommandozeile** und
 benötigt nichts, was Nextcloud nicht ohnehin voraussetzt (keine zusätzlichen PHP-Erweiterungen, keine Programme, kein
 System-Cron).
 
-### a) Aus dem Nextcloud App Store (sobald veröffentlicht)
+### a) Aus dem Nextcloud App Store
 
 Als Administrator in Nextcloud **Apps** öffnen, nach „Verein“ suchen, **Herunterladen und aktivieren**. Updates erscheinen
 dann wie bei jeder anderen App unter „Aktualisierungen“.
