@@ -7,6 +7,7 @@ declare(strict_types=1);
 
 namespace OCA\Verein\Service;
 
+use OCA\Verein\Db\CustomField;
 use OCA\Verein\Db\Member;
 use OCA\Verein\Exception\NotFoundException;
 use OCA\Verein\Exception\ValidationException;
@@ -15,7 +16,7 @@ use OCP\IDBConnection;
 use OCP\IL10N;
 
 /**
- * One change for many members at once (#75): set an own field, add to a group, set the fee category.
+ * One change for many members at once (#75): set an own field (or add/remove choices of a multiple selection, #83), add to a group, set the fee category.
  *
  * Every member goes through the same service call as a single change (same checks, same audit log entries), all of
  * them in one transaction: either every change is made or none. The preview runs exactly the same way and rolls the
@@ -25,6 +26,8 @@ use OCP\IL10N;
  */
 class MemberBulkService {
     public const ACTIONS = ['field', 'group', 'feeRate'];
+    /** what happens to a multiple selection: replace it, or add or take away the given choices and keep the others */
+    public const MODES = ['set', 'add', 'remove'];
     /** More than a club's member list is not meant to go through one request. */
     public const MAX_MEMBERS = 5000;
 
@@ -44,7 +47,7 @@ class MemberBulkService {
 
     /**
      * @param int[] $memberIds the selected members; anyone not in the club or not in $reachable is reported as not found
-     * @param array{fieldId?: mixed, value?: mixed, onlyEmpty?: bool, groupId?: mixed, joinedOn?: mixed, feeRateId?: mixed} $params
+     * @param array{fieldId?: mixed, value?: mixed, mode?: mixed, onlyEmpty?: bool, groupId?: mixed, joinedOn?: mixed, feeRateId?: mixed} $params
      * @param int[]|null $editableFields own fields the user may change (CustomFieldService::access()), null = all
      * @param int[]|null $reachable members the user may edit (MemberScope::memberIds()), null = the whole club
      * @return array{applied: bool, changed: int, unchanged: int, skipped: int, items: list<array{memberId: int, name: ?string, result: string, reason: ?string}>}
@@ -122,6 +125,13 @@ class MemberBulkService {
             if ($field === null || ($editableFields !== null && !in_array($fieldId, $editableFields, true))) {
                 throw new ValidationException($this->l->t('The own field was not found or you may not change it'));
             }
+            $mode = is_string($params['mode'] ?? null) && $params['mode'] !== '' ? $params['mode'] : 'set';
+            if (!in_array($mode, self::MODES, true) || ($mode !== 'set' && $field->getType() !== 'multiselect')) {
+                throw new ValidationException($this->l->t('This field can only be set'));
+            }
+            if ($mode !== 'set') {
+                return $this->changeChoices($clubId, $fieldId, $params['value'] ?? null, $mode);
+            }
             // the same check as in the member form; a required field cannot be emptied
             $value = $this->customFields->validateValues($clubId, [$fieldId => $params['value'] ?? null], false, [$fieldId])[$fieldId] ?? null;
             $onlyEmpty = (bool)($params['onlyEmpty'] ?? false);
@@ -177,6 +187,31 @@ class MemberBulkService {
         }
         return function (Member $member) use ($clubId, $feeRateId): array {
             return [$this->members->setFeeRate($clubId, (int)$member->getId(), $feeRateId) ? 'changed' : 'unchanged', null];
+        };
+    }
+
+    /**
+     * Adds choices to a multiple selection or takes them away, the member's other choices stay.
+     *
+     * @return callable(Member): array{0: string, 1: ?string}
+     * @throws ValidationException if a choice does not exist or none is given
+     */
+    private function changeChoices(int $clubId, int $fieldId, mixed $value, string $mode): callable {
+        if ($value === null || $value === '' || $value === [] || $value === '[]') {
+            throw new ValidationException($this->l->t('Choose at least one value'));
+        }
+        $check = fn (mixed $v): ?string => $this->customFields->validateValues($clubId, [$fieldId => $v], false, [$fieldId])[$fieldId] ?? null;
+        $given = CustomField::valueList($check($value));
+        return function (Member $member) use ($clubId, $fieldId, $check, $given, $mode): array {
+            $stored = $this->customFields->valuesFor($clubId, (int)$member->getId(), [$fieldId])[$fieldId] ?? null;
+            $current = CustomField::valueList($stored);
+            $wanted = $mode === 'add' ? array_values(array_unique([...$current, ...$given])) : array_values(array_diff($current, $given));
+            if (count($wanted) === count($current)) {
+                return ['unchanged', null];
+            }
+            // checked again as a whole: a required field keeps at least one choice, and the stored order is the field's
+            $this->customFields->saveValues($clubId, (int)$member->getId(), [$fieldId => $check($wanted)]);
+            return ['changed', null];
         };
     }
 

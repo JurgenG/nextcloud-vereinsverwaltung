@@ -464,6 +464,7 @@
               </th>
               <th v-if="anyPhoto" class="photo-col"><span class="hidden-visually">{{ t('verein', 'Photo') }}</span></th>
               <th :aria-sort="ariaSort('number')"><button type="button" class="sort-header" @click="setSort('number')">{{ t('verein', '#') }}<span class="sort-indicator" aria-hidden="true">{{ sortIndicator('number') }}</span></button></th>
+              <th v-for="f in labelFields" :key="'cl' + f.id">{{ f.label }}</th>
               <th :aria-sort="ariaSort('name')"><button type="button" class="sort-header" @click="setSort('name')">{{ t('verein', 'Name') }}<span class="sort-indicator" aria-hidden="true">{{ sortIndicator('name') }}</span></button></th>
               <th :aria-sort="ariaSort('email')"><button type="button" class="sort-header" @click="setSort('email')">{{ t('verein', 'Email') }}<span class="sort-indicator" aria-hidden="true">{{ sortIndicator('email') }}</span></button></th>
               <th :aria-sort="ariaSort('phone')"><button type="button" class="sort-header" @click="setSort('phone')">{{ t('verein', 'Phone') }}<span class="sort-indicator" aria-hidden="true">{{ sortIndicator('phone') }}</span></button></th>
@@ -492,6 +493,8 @@
                 <img v-if="member.photo" :src="photoUrl(member, true)" class="photo-thumb" alt="" loading="lazy">
               </td>
               <td>{{ member.memberNumber || member.id }}</td>
+              <!-- fields with colored choices come first, they are meant to be seen at a glance (#83) -->
+              <td v-for="f in labelFields" :key="'cl' + f.id"><ChoiceLabels :field="f" :value="(member.custom || {})[f.id]" /></td>
               <td>{{ displayName(member) }}</td>
               <td>{{ member.email }}</td>
               <td>{{ member.phone || '-' }}</td>
@@ -621,9 +624,10 @@ import { extractErrorMessage } from '../errorMessage'
 import { t, n, getLanguage } from '@nextcloud/l10n'
 import { formatMoney, formatDate } from '../format'
 import { hasAgeTiers, intervalLabel } from '../feeRates'
-import { MAX_TEXT, MAX_LONG_TEXT, formatFieldValue, customValues, valueList, fieldFilterOptions, matchesFieldFilter } from '../customFields'
+import { MAX_TEXT, MAX_LONG_TEXT, formatFieldValue, customValues, valueList, hasColors, fieldFilterOptions, matchesFieldFilter } from '../customFields'
 import { absoluteUrl } from '../absoluteUrl'
 import { currentClub, can, clubState } from '../store/club'
+import ChoiceLabels from './ChoiceLabels.vue'
 import NcActionButton from '@nextcloud/vue/components/NcActionButton'
 import NcActions from '@nextcloud/vue/components/NcActions'
 import NcButton from '@nextcloud/vue/components/NcButton'
@@ -676,6 +680,7 @@ const emptyFormData = () => ({
 export default {
   name: 'Members',
   components: {
+    ChoiceLabels,
     NcActionButton,
     NcActions,
     NcButton,
@@ -850,7 +855,8 @@ export default {
 
     // the club's own fields (form, list columns)
     const customFields = ref([])
-    const customListFields = computed(() => customFields.value.filter(f => f.showInList))
+    const customListFields = computed(() => customFields.value.filter(f => f.showInList && !hasColors(f)))
+    const labelFields = computed(() => customFields.value.filter(f => f.showInList && hasColors(f)))
     // fields without a section first, then one group per section in the order of their fields
     const customGroups = computed(() => {
       const groups = new Map([['none', { key: 'none', name: null, fields: [] }]])
@@ -1365,6 +1371,7 @@ export default {
       sortIndicator,
       customFields,
       customListFields,
+      labelFields,
       customGroups,
       fieldLabel,
       formatFieldValue,

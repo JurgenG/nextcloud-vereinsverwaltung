@@ -591,6 +591,8 @@ class CustomFieldService {
         $field->setLabel($label);
         $field->setType($type);
         $field->setOptions(in_array($type, CustomField::CHOICE_TYPES, true) ? json_encode($options, JSON_UNESCAPED_UNICODE) : null);
+        $colors = in_array($type, CustomField::CHOICE_TYPES, true) ? $this->optionColors($data['optionColors'] ?? $field->getOptionColorMap(), $options) : [];
+        $field->setOptionColors($colors === [] ? null : json_encode((object)$colors, JSON_UNESCAPED_UNICODE));
         $field->setRequired($this->bool($data['required'] ?? $field->getRequired() ?? false));
         $field->setShowInList($this->bool($data['showInList'] ?? $field->getShowInList() ?? false));
         if (array_key_exists('sortOrder', $data) && is_numeric($data['sortOrder'])) {
@@ -704,6 +706,40 @@ class CustomFieldService {
         }
         if (count($out) > self::MAX_OPTIONS) {
             throw new ValidationException($this->l->t('A selection may have at most %s choices', [self::MAX_OPTIONS]));
+        }
+        return $out;
+    }
+
+    /**
+     * The colors of the choices: choice => color name, or that as JSON. Colors of choices the field does not have are
+     * dropped (a choice that was removed or renamed), no or an empty color = none.
+     *
+     * @param string[] $options the field's choices
+     * @return array<array-key, string>
+     * @throws ValidationException
+     */
+    private function optionColors(mixed $raw, array $options): array {
+        if (is_string($raw)) {
+            $raw = $raw === '' ? [] : json_decode($raw, true);
+        }
+        if (!is_array($raw)) {
+            throw new ValidationException($this->l->t('The colors of the choices could not be read'));
+        }
+        $byKey = [];
+        foreach ($raw as $option => $color) {
+            if ($color === null || $color === '') {
+                continue;
+            }
+            if (!in_array($color, CustomField::COLORS, true)) {
+                throw new ValidationException($this->l->t('Unknown color'));
+            }
+            $byKey[mb_strtolower(trim((string)$option))] = $color;
+        }
+        $out = [];
+        foreach ($options as $option) {
+            if (isset($byKey[mb_strtolower($option)])) {
+                $out[$option] = $byKey[mb_strtolower($option)];
+            }
         }
         return $out;
     }

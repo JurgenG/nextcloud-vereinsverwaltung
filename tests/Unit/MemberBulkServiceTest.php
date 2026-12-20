@@ -168,4 +168,85 @@ class MemberBulkServiceTest extends TestCase {
         $this->expectException(ValidationException::class);
         $this->service->run(self::CLUB, [1], 'delete', [], false);
     }
+
+    /** A multiple selection with the choices A, B and C; $stored: member id => stored value */
+    private function choices(array $stored, bool $required = false): void {
+        $f = new CustomField();
+        $f->setId(7);
+        $f->setClubId(self::CLUB);
+        $f->setLabel('Status');
+        $f->setType('multiselect');
+        $f->setOptions('["A","B","C"]');
+        $this->fields->method('fields')->willReturn([$f]);
+        $this->fields->method('validateValues')->willReturnCallback(function ($club, $raw) use ($required) {
+            $chosen = is_string($raw[7]) ? json_decode($raw[7], true) : $raw[7];
+            if (array_diff($chosen, ['A', 'B', 'C']) !== []) {
+                throw new ValidationException('keine der Auswahlmöglichkeiten');
+            }
+            if ($chosen === [] && $required) {
+                throw new ValidationException('Status ist ein Pflichtfeld');
+            }
+            return [7 => $chosen === [] ? null : json_encode(array_values(array_intersect(['A', 'B', 'C'], $chosen)))];
+        });
+        $this->fields->method('valuesFor')->willReturnCallback(fn ($club, $id) => isset($stored[$id]) ? [7 => $stored[$id]] : []);
+    }
+
+    private function saved(): \ArrayObject {
+        $saved = new \ArrayObject();
+        $this->fields->method('saveValues')->willReturnCallback(function ($club, $id, $values) use ($saved) {
+            $saved[$id] = $values[7];
+        });
+        return $saved;
+    }
+
+    public function testAddingAChoiceKeepsTheOthers(): void {
+        $this->choices([1 => '["C"]', 2 => '["B","C"]']);
+        $saved = $this->saved();
+        $result = $this->service->run(self::CLUB, [1, 2, 3], 'field', ['fieldId' => 7, 'value' => '["B"]', 'mode' => 'add'], true);
+        $this->assertSame(['changed', 'unchanged', 'changed'], array_column($result['items'], 'result'));
+        $this->assertSame([1 => '["B","C"]', 3 => '["B"]'], $saved->getArrayCopy());
+    }
+
+    public function testRemovingAChoiceKeepsTheOthers(): void {
+        $this->choices([1 => '["A","B"]', 2 => '["A"]']);
+        $saved = $this->saved();
+        $result = $this->service->run(self::CLUB, [1, 2, 3], 'field', ['fieldId' => 7, 'value' => '["A"]', 'mode' => 'remove'], true);
+        $this->assertSame(['changed', 'changed', 'unchanged'], array_column($result['items'], 'result'));
+        $this->assertSame([1 => '["B"]', 2 => null], $saved->getArrayCopy());
+    }
+
+    public function testTheLastChoiceOfARequiredFieldIsNotRemoved(): void {
+        $this->choices([1 => '["A","B"]', 2 => '["A"]'], true);
+        $saved = $this->saved();
+        $result = $this->service->run(self::CLUB, [1, 2], 'field', ['fieldId' => 7, 'value' => '["A"]', 'mode' => 'remove'], true);
+        $this->assertSame(['changed', 'skipped'], array_column($result['items'], 'result'));
+        $this->assertSame('Status ist ein Pflichtfeld', $result['items'][1]['reason']);
+        $this->assertSame([1 => '["B"]'], $saved->getArrayCopy());
+    }
+
+    public function testWithoutAModeTheChoicesAreReplacedAsBefore(): void {
+        $this->choices([1 => '["C"]']);
+        $saved = $this->saved();
+        $this->service->run(self::CLUB, [1], 'field', ['fieldId' => 7, 'value' => '["A"]'], true);
+        $this->assertSame([1 => '["A"]'], $saved->getArrayCopy());
+    }
+
+    public function testAddingNeedsAKnownChoice(): void {
+        $this->choices([]);
+        $this->db->expects($this->never())->method('beginTransaction');
+        foreach (['', '[]', '["X"]'] as $value) {
+            try {
+                $this->service->run(self::CLUB, [1], 'field', ['fieldId' => 7, 'value' => $value, 'mode' => 'add'], true);
+                $this->fail('accepted: ' . $value);
+            } catch (ValidationException $e) {
+                $this->addToAssertionCount(1);
+            }
+        }
+    }
+
+    public function testOnlyAMultipleSelectionCanBeAddedTo(): void {
+        $this->field(7);
+        $this->expectExceptionMessage('lässt sich nur setzen');
+        $this->service->run(self::CLUB, [1], 'field', ['fieldId' => 7, 'value' => 'C', 'mode' => 'add'], true);
+    }
 }
