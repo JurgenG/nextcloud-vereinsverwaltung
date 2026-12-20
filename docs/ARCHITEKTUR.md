@@ -338,8 +338,11 @@ E-Mail-Adresse für Vorabankündigungen.
 - PDF-Export: TCPDF aus `vendor/` (im Release-Archiv enthalten, aus dem Quellcode `composer install --no-dev`); fehlt es,
   antwortet der Export mit 503 und einem Hinweis. Hat eine andere App schon eine `TCPDF`-Klasse geladen, wird diese
   benutzt statt die eigene ein zweites Mal zu deklarieren (sonst PHP-Fatal-Error).
+  TCPDF 7 ist eine Schicht über den Paketen `tc-lib-*`: `Service/Export/TcpdfLoader` meldet nur deren Klassen an, nicht
+  Composers ganzen Autoloader (der in einer Entwicklungsumgebung auch `OCP\` auf die Test-Stubs zeigen lässt), und setzt
+  die eigene Schrift als Standard. `PdfExporterTest` prüft, was auf den Seiten steht, nicht nur, dass ein PDF entsteht.
 - Release-Archiv: `scripts/build-archive.sh` (von `release.yml` und dem CI-Job `archive` benutzt) - gebautes Frontend,
-  Produktions-Abhängigkeiten, TCPDF ohne Beispiele und ohne die ungenutzten Schriften (nur DejaVu Sans normal/fett und Helvetica), keine Dev-Dateien.
+  Produktions-Abhängigkeiten, TCPDF und `tc-lib-*` ohne Beispiele und Werkzeuge, die Schriften aus `fonts/`, keine Dev-Dateien.
   Der CI-Job entpackt genau dieses Archiv in ein separates `custom_apps/` einer frischen Nextcloud, aktiviert es und lässt
   Smoke-Test und Hintergrundjobs über Webcron laufen.
 - Übersetzungen: englische Quelltexte, Deutsch in `l10n/de.json` (einzige von Hand gepflegte Datei, `php scripts/l10n.php build`
@@ -355,7 +358,7 @@ E-Mail-Adresse für Vorabankündigungen.
   `js/format.js` (Nextclouds Gebietsschema des Kontos), in PHP `L10n\Formats` (mit der Erweiterung intl nach ICU, sonst
   deutsch bzw. englisch). Gespeicherte Werte bleiben intern (Anrede `Herr`/`Frau`/`Divers`/`Firma`, Funktion
   `member`/`treasurer`/`admin`); Oberfläche und CSV-Export zeigen die Bezeichnung, der Import nimmt beides an.
-- PDFs nutzen DejaVu Sans (als Teilmenge eingebettet), damit auch Namen wie „Łukasz“ oder kyrillische korrekt erscheinen;
+- PDFs nutzen DejaVu Sans (aus `fonts/`, als Teilmenge eingebettet), damit auch Namen wie „Łukasz“ oder kyrillische korrekt erscheinen;
   Tabellenzellen stauchen zu lange Texte, statt überzulaufen.
 - API-Übersicht: `docs/API.md` wird aus den Routen erzeugt (`php scripts/ApiDocs.php`), ein Test hält sie aktuell.
 

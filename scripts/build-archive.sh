@@ -26,15 +26,13 @@ composer update --no-dev --no-interaction --no-progress --optimize-autoloader
 npm ci --no-audit --no-fund
 npm run build
 
-cp -r appinfo lib templates img l10n vendor LICENSE LICENSES REUSE.toml AUTHORS.md README.md CHANGELOG.md SECURITY.md "$tmp/verein/"
+cp -r appinfo lib templates img l10n fonts vendor LICENSE LICENSES REUSE.toml AUTHORS.md README.md CHANGELOG.md SECURITY.md "$tmp/verein/"
 cp -r js/dist "$tmp/verein/js/"
 
-# TCPDF ships examples, tests and 25 MB of fonts; the app only uses DejaVu Sans regular and bold
-# (PdfExporter::FONT) - keep exactly those, or the PDF export fails - plus the tiny Helvetica metrics, TCPDF's default.
-tcpdf="$tmp/verein/vendor/tecnickcom/tcpdf"
-rm -rf "$tcpdf/examples" "$tcpdf/tests" "$tcpdf/tools" "$tcpdf/.git"
-find "$tcpdf/fonts" -mindepth 1 -type f ! -name 'dejavusans.*' ! -name 'dejavusansb.*' ! -name 'helvetica*' -delete
-find "$tcpdf/fonts" -mindepth 1 -type d -exec rm -rf {} +
+# the PDF libraries come with examples, tests and build tools; the fonts are the app's own (fonts/)
+for lib in "$tmp/verein/vendor/tecnickcom"/*; do
+    rm -rf "$lib"/{examples,test,tests,scripts,util,tools,resources,doc,.git,.github}
+done
 
 # nothing that only belongs to development may end up in the archive
 for dev in vendor/phpunit vendor/nextcloud/ocp node_modules tests js/main.js; do
@@ -43,8 +41,8 @@ for dev in vendor/phpunit vendor/nextcloud/ocp node_modules tests js/main.js; do
         exit 1
     fi
 done
-for built in js/dist/nextcloud-verein.mjs js/dist/style.css; do
-    test -f "$tmp/verein/$built" || { echo "error: frontend not built ($built missing)" >&2; exit 1; }
+for built in js/dist/nextcloud-verein.mjs js/dist/style.css fonts/dejavusans.json fonts/dejavusansb.json; do
+    test -f "$tmp/verein/$built" || { echo "error: $built is missing" >&2; exit 1; }
 done
 
 tar -czf "$out" -C "$tmp" verein
