@@ -31,7 +31,7 @@ use OCP\AppFramework\Db\Entity;
  * @method void setCreatedAt(?string $createdAt)
  */
 class CustomField extends Entity implements JsonSerializable {
-    public const TYPES = ['text', 'number', 'date', 'select', 'multiselect', 'checkbox'];
+    public const TYPES = ['text', 'longtext', 'number', 'date', 'select', 'multiselect', 'checkbox'];
     /** types whose value is one or several of the field's choices */
     public const CHOICE_TYPES = ['select', 'multiselect'];
 

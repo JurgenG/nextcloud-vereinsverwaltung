@@ -38,6 +38,16 @@
             <label :for="'bulk-date-' + field.id">{{ t('verein', 'New value') }}</label>
             <input :id="'bulk-date-' + field.id" v-model="text" type="date" class="form-input" />
           </div>
+          <NcTextArea
+            v-else-if="field.type === 'longtext'"
+            :model-value="text"
+            :label="t('verein', 'New value')"
+            :placeholder="t('verein', 'Empty (remove the value)')"
+            :maxlength="MAX_LONG_TEXT"
+            resize="vertical"
+            rows="4"
+            @update:model-value="text = $event"
+          />
           <NcTextField
             v-else
             :model-value="text"
@@ -109,11 +119,13 @@ import { showSuccess, showError } from '@nextcloud/dialogs'
 import NcDialog from '@nextcloud/vue/components/NcDialog'
 import NcButton from '@nextcloud/vue/components/NcButton'
 import NcSelect from '@nextcloud/vue/components/NcSelect'
+import NcTextArea from '@nextcloud/vue/components/NcTextArea'
 import NcTextField from '@nextcloud/vue/components/NcTextField'
 import NcCheckboxRadioSwitch from '@nextcloud/vue/components/NcCheckboxRadioSwitch'
 import { t, n } from '@nextcloud/l10n'
 import { api } from '../api'
 import { extractErrorMessage } from '../errorMessage'
+import { MAX_LONG_TEXT } from '../customFields'
 
 const MAX_NOTES = 20
 
@@ -124,7 +136,7 @@ const today = () => {
 
 export default {
   name: 'BulkDialog',
-  components: { NcDialog, NcButton, NcSelect, NcTextField, NcCheckboxRadioSwitch },
+  components: { NcDialog, NcButton, NcSelect, NcTextArea, NcTextField, NcCheckboxRadioSwitch },
   props: {
     // 'field' | 'group' | 'feeRate'; null = closed
     action: { type: String, default: null },
@@ -217,7 +229,7 @@ export default {
       }
     }
 
-    return { t, n, busy, preview, fieldId, field, text, choice, checked, onlyEmpty, groupId, joinedOn, feeRateId, title, ready, notes, hiddenNotes, close, run }
+    return { t, n, MAX_LONG_TEXT, busy, preview, fieldId, field, text, choice, checked, onlyEmpty, groupId, joinedOn, feeRateId, title, ready, notes, hiddenNotes, close, run }
   },
 }
 </script>

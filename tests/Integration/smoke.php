@@ -112,6 +112,17 @@ if ($mode === 'run') {
     $groups->delete($clubId, $group->getId());
     check($groups->list($clubId) === [], 'group deleted');
 
+    // #82: a text with several lines, longer than a short text may be, through the database and the CSV export and import
+    $customFields = svc(\OCA\Verein\Service\CustomFieldService::class);
+    $remarks = $customFields->create($clubId, ['label' => 'CI Bemerkungen', 'type' => 'longtext']);
+    $text = "Erste Zeile; mit \"Zitat\"\n\n" . str_repeat('ä', 4000);
+    $customFields->saveValues($clubId, $late->getId(), $customFields->validateValues($clubId, [$remarks->getId() => str_replace("\n", "\r\n", $text)], false));
+    check($customFields->valuesFor($clubId, $late->getId()) === [$remarks->getId() => $text], 'a long text keeps its line breaks in the database');
+    $exported = svc(\OCA\Verein\Service\Export\CsvExporter::class)->export([['CI Rundlauf', $customFields->display($remarks, $text)]], ['Name', 'CI Bemerkungen'], 'ci')['content'];
+    check($import->plan($clubId, $exported, true)['counts'] === ['ok' => 1, 'error' => 0, 'duplicate' => 0], 'an exported text with line breaks is one line of the import');
+    $customFields->delete($clubId, $remarks->getId());
+    check($customFields->valuesFor($clubId, $late->getId()) === [], 'deleting the field removes its values');
+
     $members->update($clubId, $late->getId(), ['name' => 'CI Spät', 'firstName' => 'Lea', 'joinDate' => '2025-10-15', 'birthDate' => '1990-05-05', 'gender' => 'W', 'role' => 'member']);
     // #68: only the leave date, checked against the revision of a fresh read (the row locks are real SQL on every database)
     $read = $members->find($clubId, $late->getId());

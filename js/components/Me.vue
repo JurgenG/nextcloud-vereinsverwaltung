@@ -48,7 +48,7 @@
             </dd>
           </template>
           <template v-for="(c, i) in (m.customFields || [])" :key="'cf' + i">
-            <dt>{{ c.label }}</dt><dd>{{ formatFieldValue(c.type, c.value) }}</dd>
+            <dt>{{ c.label }}</dt><dd :class="{ 'long-text': c.type === 'longtext' }">{{ formatFieldValue(c.type, c.value) }}</dd>
           </template>
           <dt>{{ t('verein', 'SEPA mandate') }}</dt>
           <dd>
@@ -155,6 +155,7 @@ export default {
 dl { display: grid; grid-template-columns: 180px 1fr; gap: 6px 16px; margin: 0; }
 dt { color: var(--color-text-maxcontrast); }
 dd { margin: 0; }
+dd.long-text { white-space: pre-line; overflow-wrap: anywhere; }
 table { width: 100%; border-collapse: collapse; }
 th, td { text-align: left; padding: 8px; border-bottom: 1px solid var(--color-border); }
 .hint { color: var(--color-text-maxcontrast); }
