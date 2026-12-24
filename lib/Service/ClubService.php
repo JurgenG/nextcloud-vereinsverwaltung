@@ -48,7 +48,8 @@ class ClubService {
         private ?\OCA\Verein\Db\CustomSectionMapper $customSections = null,
         private ?\OCA\Verein\Db\SepaRunMapper $sepaRuns = null,
         private ?\OCA\Verein\Db\MemberPhotoMapper $photos = null,
-        private ?\OCP\IDBConnection $db = null
+        private ?\OCP\IDBConnection $db = null,
+        private ?MollieKeyService $mollieKeys = null
     ) {
         $this->l = $l10n ?? new SourceL10n();
     }
@@ -161,6 +162,7 @@ class ClubService {
         $this->accountMapper->deleteByClub($id);
         $this->feeRates->deleteByClub($id);
         $this->userRoleMapper->deleteByClub($id);
+        $this->mollieKeys?->forget($id);
         $this->clubMapper->delete($club);
         $this->auditLog?->record($id, 'club', $id, 'delete');
     }
