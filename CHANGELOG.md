@@ -15,6 +15,7 @@ Alle wichtigen Änderungen dieser App. Das Format folgt [Keep a Changelog](https
 
 ### 🐛 Behoben
 - **Ein Zahlungslink hält die anderen nicht mehr auf:** Gab Mollie zu einem Link dauerhaft keine brauchbare Antwort, prüfte der Hintergrundjob immer wieder nur diesen, und Zahlungen aller Vereine blieben unverbucht.
+- **Online-Zahlungen stehen mit dem richtigen Tag in der Liste:** Zahlungen kurz nach Mitternacht erschienen mit dem Vortag (gespeichert wurde die UTC-Zeit).
 
 ### 🔒 Sicherheit
 - **Mitglied mit verknüpftem Konto entfernen nur mit „Rollen verwalten“:** Wer nur Mitglieder verwalten darf, konnte ein Mitglied mit verknüpftem Nextcloud-Konto aus dem Verein entfernen und ihm so die Rechte aus seiner Mitgliedschaft nehmen, obwohl Austrittsdatum und Deaktivieren dafür schon „Rollen verwalten“ verlangen. Entfernen verlangt jetzt dasselbe Recht.
