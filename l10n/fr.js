@@ -1005,7 +1005,6 @@ OC.L10N.register(
         "The backup was made with a newer version of the app (%1$s, installed: %2$s). Update the app first.": "La sauvegarde a été réalisée avec une version plus récente de l’application (%1$s, installée : %2$s). Mettez d’abord l’application à jour.",
         "The file is not a valid backup of this app": "Le fichier n’est pas une sauvegarde valide de cette application",
         "No backup file was uploaded": "Aucun fichier de sauvegarde n’a été téléversé",
-        "The file is too large for a backup of this app": "Le fichier est trop volumineux pour une sauvegarde de cette application",
         "The restore failed, nothing was changed. The details are in the Nextcloud log.": "La restauration a échoué, rien n’a été modifié. Les détails figurent dans le journal de Nextcloud.",
         "Member number": "Numéro de membre",
         "optional": "facultatif",

@@ -1005,7 +1005,6 @@ OC.L10N.register(
         "The backup was made with a newer version of the app (%1$s, installed: %2$s). Update the app first.": "De back-up werd gemaakt met een nieuwere versie van de app (%1$s, geïnstalleerd: %2$s). Werk eerst de app bij.",
         "The file is not a valid backup of this app": "Het bestand is geen geldige back-up van deze app",
         "No backup file was uploaded": "Er werd geen back-upbestand geüpload",
-        "The file is too large for a backup of this app": "Het bestand is te groot voor een back-up van deze app",
         "The restore failed, nothing was changed. The details are in the Nextcloud log.": "Het terugzetten is mislukt, er werd niets gewijzigd. De details staan in het Nextcloud-logboek.",
         "Member number": "Lidnummer",
         "optional": "optioneel",
