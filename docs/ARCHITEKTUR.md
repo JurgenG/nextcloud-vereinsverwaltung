@@ -84,7 +84,7 @@ mit; `FeeService::update()` sperrt den Verein, vergleicht und antwortet mit 412,
 „offen“ setzen und er würde ein zweites Mal eingezogen.
 
 Das Bezahldatum (`paid_date`) setzt jeder Weg, der einen Beitrag auf „bezahlt“ stellt, auch das Formular; verlässt er den
-Status wieder, wird es gelöscht.
+Status wieder, wird es gelöscht. Anders als die übrigen Zeitstempel ist es Ortszeit (`Clock`), weil Menschen den Tag lesen.
 
 ## Mehrere Mitglieder auf einmal ändern
 `POST /members/bulk` (#75, `MemberBulkService`) ändert für eine Liste von Mitgliedern ein eigenes Feld, fügt sie einer

@@ -136,7 +136,7 @@ class FeeService {
         if ($status !== 'paid') {
             $fee->setPaidDate(null);
         } elseif ($fee->getPaidDate() === null) {
-            $fee->setPaidDate(date('Y-m-d H:i:s'));
+            $fee->setPaidDate(Clock::nowOf($this->clock)->format('Y-m-d H:i:s'));
         }
         $fee->setStatus($status);
     }
@@ -159,7 +159,7 @@ class FeeService {
         if ($ids === []) {
             return 0;
         }
-        $count = $this->mapper->markPaidInClub($clubId, $ids, date('Y-m-d H:i:s'));
+        $count = $this->mapper->markPaidInClub($clubId, $ids, Clock::nowOf($this->clock)->format('Y-m-d H:i:s'));
         if ($count > 0) {
             $this->auditLog?->record($clubId, 'fee', 0, 'mark_paid', ['ids' => $ids, 'count' => $count]);
         }

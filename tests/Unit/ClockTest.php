@@ -53,6 +53,21 @@ class ClockTest extends TestCase {
         $service->flagOverdue(4);
     }
 
+    public function testAPaymentIsDatedWithTheLocalDay(): void {
+        $fee = new \OCA\Verein\Db\Fee();
+        $fee->setStatus('open');
+        $fees = $this->createMock(FeeMapper::class);
+        $fees->method('findInClub')->willReturn($fee);
+        $fees->method('update')->willReturnArgument(0);
+        $fees->expects($this->once())->method('markPaidInClub')->with(4, [2], '2030-04-01 01:30:00')->willReturn(1);
+        $service = new FeeService($fees, $this->createMock(MembershipMapper::class), null, $this->clock('Europe/Berlin'));
+
+        $service->markPaid(4, [2]);
+        $service->update(4, 1, 0, 5.0, 'paid', '2030-03-01');
+
+        $this->assertSame('2030-04-01 01:30:00', $fee->getPaidDate());
+    }
+
     public function testDunningLettersAreDatedWithTheLocalDay(): void {
         $club = new \OCA\Verein\Db\Club();
         $club->setName('Musterverein');
