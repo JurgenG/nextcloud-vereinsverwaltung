@@ -58,6 +58,10 @@ class MollieKeyService {
             throw new ValidationException($this->l->t('This is not a Mollie API key (it starts with test_ or live_)'));
         }
         $answer = $this->mollie->request($key, 'GET', '/profiles/me');
+        if ($answer['status'] === 400) {
+            // Mollie's answer to a key of the wrong length
+            throw new ValidationException($this->l->t('Mollie does not accept this API key'));
+        }
         $profile = $answer['data'];
         if ($answer['status'] !== 200 || !is_string($profile['id'] ?? null) || !is_string($profile['name'] ?? null)) {
             throw $this->mollie->unavailable('HTTP ' . $answer['status']);

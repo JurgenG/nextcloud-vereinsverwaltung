@@ -123,15 +123,20 @@ class MollieKeyServiceTest extends TestCase {
         ];
     }
 
-    public function testAKeyMollieRejectsKeepsTheOldOne(): void {
+    /** @dataProvider rejections */
+    public function testAKeyMollieRejectsKeepsTheOldOne(int $status): void {
         $this->service()->save(1, self::TEST_KEY);
         try {
-            $this->service(401, '{"status":401}')->save(1, self::LIVE_KEY);
+            $this->service($status, '{"status":' . $status . '}')->save(1, self::LIVE_KEY);
             $this->fail('accepted');
         } catch (ValidationException $e) {
             $this->assertStringContainsString('akzeptiert', $e->getMessage());
         }
         $this->assertSame(self::TEST_KEY, $this->service()->keyFor(1));
+    }
+
+    public static function rejections(): array {
+        return ['unknown key' => [401], 'incomplete key' => [400]];
     }
 
     /** @dataProvider outages */
