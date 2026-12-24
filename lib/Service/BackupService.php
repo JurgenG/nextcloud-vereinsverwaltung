@@ -79,7 +79,8 @@ class BackupService {
         private IAppManager $appManager,
         private ITimeFactory $time,
         private LoggerInterface $logger,
-        ?IL10N $l10n = null
+        ?IL10N $l10n = null,
+        private ?MollieKeyService $mollieKeys = null
     ) {
         $this->l = $l10n ?? new SourceL10n();
         // by app id: the injected IAppData depends on the current request's app, which a cron job does not have
@@ -339,6 +340,10 @@ class BackupService {
 
         $this->db->beginTransaction();
         try {
+            // afterwards the same id can be another club, whose payments must not go to the previous one's Mollie account
+            foreach ($this->dumpTable('verein_clubs') as $club) {
+                $this->mollieKeys?->forget((int)$club['id']);
+            }
             foreach ($present as $table) {
                 $qb = $this->db->getQueryBuilder();
                 $qb->delete($table)->executeStatement();

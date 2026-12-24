@@ -15,6 +15,7 @@ use OCA\Verein\Db\RoleMapper;
 use OCA\Verein\Db\UserRoleMapper;
 use OCA\Verein\Service\AuditLogService;
 use OCA\Verein\Service\ClubService;
+use OCA\Verein\Service\MollieKeyService;
 use OCA\Verein\Service\RBAC\RoleService;
 use OCA\Verein\Service\ValidationService;
 use PHPUnit\Framework\TestCase;
@@ -50,6 +51,18 @@ class ClubServiceRoleMappingTest extends TestCase {
         $service = new ClubService($clubs, $this->createMock(ClubAccountMapper::class), $memberships,
             $this->createMock(UserRoleMapper::class), $this->createMock(RoleService::class), new ValidationService(),
             $this->createMock(RoleMapper::class), $this->createMock(FeeRateMapper::class), fees: $fees);
+
+        $service->delete(1);
+    }
+
+    public function testDeletingAClubForgetsItsMollieKey(): void {
+        $clubs = $this->createMock(ClubMapper::class);
+        $clubs->method('find')->willReturn($this->club(null));
+        $keys = $this->createMock(MollieKeyService::class);
+        $keys->expects($this->once())->method('forget')->with(1);
+        $service = new ClubService($clubs, $this->createMock(ClubAccountMapper::class), $this->createMock(MembershipMapper::class),
+            $this->createMock(UserRoleMapper::class), $this->createMock(RoleService::class), new ValidationService(),
+            $this->createMock(RoleMapper::class), $this->createMock(FeeRateMapper::class), mollieKeys: $keys);
 
         $service->delete(1);
     }
