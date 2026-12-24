@@ -11,6 +11,7 @@ Alle wichtigen Änderungen dieser App. Das Format folgt [Keep a Changelog](https
 - **Stornierte Beiträge zählen nicht mehr als ausstehend:** „Gesamt ausstehend“ im Reiter „Finanzen“ enthielt auch stornierte Beiträge.
 - **Mitglieder anlegen, entfernen und anonymisieren ganz oder gar nicht:** Ein Fehler mittendrin (z. B. eine nicht mehr vorhandene zahlende Person) konnte Personen ohne Mitgliedschaft oder halb entfernte Daten zurücklassen. Jetzt wird dann alles zurückgenommen.
 - **Verein löschen ganz oder gar nicht:** Ein Datenbankfehler mittendrin konnte einen Verein ohne Beiträge und Einstellungen zurücklassen.
+- **Übernommene Personen stehen im Protokoll:** Wurde eine Person aus einem anderen Verein hinzugefügt, fehlte der Eintrag, wer das getan hat.
 
 ### 🔒 Sicherheit
 - **Gelöschte Konten hinterlassen keine Rechte:** Wird ein Nextcloud-Konto gelöscht, entfernt die App seine Rollen und die Verknüpfung mit dem Mitglied. Bisher bekam ein neues Konto mit demselben Benutzernamen die Rechte und „Meine Daten“ der früheren Person. Das Mitglied selbst bleibt erhalten.

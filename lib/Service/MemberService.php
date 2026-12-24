@@ -182,6 +182,7 @@ class MemberService {
         $membership->setUpdatedAt(date('Y-m-d H:i:s'));
         $member->setMembership($this->membershipMapper->insert($membership));
 
+        $this->auditLog?->record($clubId, 'member', $memberId, 'create', $member->jsonSerialize());
         return $member;
     }
 

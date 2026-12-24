@@ -303,6 +303,16 @@ class MemberServiceTest extends TestCase {
         $this->assertSame('2019-03-04', $member->getJoinDate());
     }
 
+    public function testAttachIsLoggedInTheClubThePersonIsAddedTo(): void {
+        $this->members->method('find')->willReturn($this->person(8));
+        $this->memberships->method('findByMemberAndClub')->willThrowException(new DoesNotExistException('x'));
+        $this->memberships->method('insert')->willReturnArgument(0);
+        $log = $this->createMock(\OCA\Verein\Service\AuditLogService::class);
+        $log->expects($this->once())->method('record')->with(2, 'member', 8, 'create');
+
+        (new MemberService($this->members, $this->memberships, $this->fees, $this->clubs, $this->userManager, $this->feeRates, $log))->attachExisting(2, 8, []);
+    }
+
     public function testLookupNeverOffersThePersonsOfTheOwnClubsAsCandidatesSource(): void {
         $this->members->expects($this->once())
             ->method('searchInOtherClubs')
