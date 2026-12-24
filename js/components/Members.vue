@@ -5,13 +5,12 @@
 -->
 <template>
   <div class="members-container">
-    <!-- Alert Komponente -->
-    <Alert
-      ref="alertRef"
-      type="error"
-      :message="alertError"
-      :errors="alertErrors"
-    />
+    <NcNoteCard v-if="alertError" type="error">
+      <p>{{ alertError }}</p>
+      <ul v-if="alertErrors.length">
+        <li v-for="(error, index) in alertErrors" :key="index">{{ error }}</li>
+      </ul>
+    </NcNoteCard>
 
     <!-- Add/edit form: only open while adding or editing, so the list gets the full width -->
     <div v-if="canManage && showForm" ref="formSection" class="form-section">
@@ -642,7 +641,7 @@ import NcTextArea from '@nextcloud/vue/components/NcTextArea'
 import NcTextField from '@nextcloud/vue/components/NcTextField'
 import NcSelect from '@nextcloud/vue/components/NcSelect'
 import NcSelectUsers from '@nextcloud/vue/components/NcSelectUsers'
-import Alert from './Alert.vue'
+import NcNoteCard from '@nextcloud/vue/components/NcNoteCard'
 import ExportButtons from './ExportButtons.vue'
 import AnonymizeDialog from './AnonymizeDialog.vue'
 import RemoveMemberDialog from './RemoveMemberDialog.vue'
@@ -696,7 +695,7 @@ export default {
     NcTextField,
     NcSelect,
     NcSelectUsers,
-    Alert,
+    NcNoteCard,
     ExportButtons,
     AnonymizeDialog,
     RemoveMemberDialog,
@@ -709,7 +708,6 @@ export default {
     const editingId = ref(null)
     const alertError = ref('')
     const alertErrors = ref([])
-    const alertRef = ref(null)
     const category = ref('active')
 
     const roleOptions = [
@@ -1151,7 +1149,6 @@ export default {
         if (response.data.status === 'error') {
           alertError.value = response.data.message
           alertErrors.value = response.data.errors || []
-          if (alertRef.value) alertRef.value.open()
         } else {
           showSuccess(editingId.value ? t('verein', 'Member updated') : t('verein', 'Member added'))
           // a department head's first group was already set when the member was created
@@ -1167,7 +1164,6 @@ export default {
         const data = error.response?.data
         alertError.value = data?.message || error.message || t('verein', 'Error saving the member')
         alertErrors.value = data?.errors || []
-        if (alertRef.value) alertRef.value.open()
         console.error('Error saving member:', error)
       } finally {
         loading.value = false
@@ -1224,6 +1220,7 @@ export default {
     }
 
     function cancelEdit() {
+      alertError.value = ''
       showForm.value = false
       editingId.value = null
       Object.assign(formData, emptyFormData())
@@ -1415,7 +1412,6 @@ export default {
       attachExisting,
       pickMandateFile,
       mandateFileUrl,
-      alertRef,
       alertError,
       alertErrors
     }
