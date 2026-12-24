@@ -24,7 +24,7 @@ Alle wichtigen Änderungen dieser App. Das Format folgt [Keep a Changelog](https
 - **Gelöschte Konten hinterlassen keine Rechte:** Wird ein Nextcloud-Konto gelöscht, entfernt die App seine Rollen und die Verknüpfung mit dem Mitglied. Bisher bekam ein neues Konto mit demselben Benutzernamen die Rechte und „Meine Daten“ der früheren Person. Das Mitglied selbst bleibt erhalten.
 
 ### 🔄 Geändert
-- Fehlermeldungen beim Speichern eines Mitglieds und im Dashboard erscheinen als Nextcloud-Hinweis und bleiben stehen, statt nach 5 Sekunden zu verschwinden.
+- Fehlermeldungen beim Speichern eines Mitglieds und im Dashboard erscheinen als Nextcloud-Hinweis und bleiben stehen, statt nach 5 Sekunden zu verschwinden; beim Mitglied stehen sie jetzt direkt über „Speichern“.
 - Die Vorschau vor dem Zurückspielen einer Sicherung zählt die vorhandenen Daten, statt sie (samt Fotos) komplett zu laden.
 
 ---

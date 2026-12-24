@@ -5,13 +5,6 @@
 -->
 <template>
   <div class="members-container">
-    <NcNoteCard v-if="alertError" type="error">
-      <p>{{ alertError }}</p>
-      <ul v-if="alertErrors.length">
-        <li v-for="(error, index) in alertErrors" :key="index">{{ error }}</li>
-      </ul>
-    </NcNoteCard>
-
     <!-- Add/edit form: only open while adding or editing, so the list gets the full width -->
     <div v-if="canManage && showForm" ref="formSection" class="form-section">
       <h2>{{ editingId ? t('verein', 'Edit member') : t('verein', 'Add member') }}</h2>
@@ -347,6 +340,13 @@
           </div>
         </div>
 
+        <!-- next to the button that was just clicked: the form is longer than the screen -->
+        <NcNoteCard v-if="alertError" ref="alertCard" type="error" class="form-error">
+          <p>{{ alertError }}</p>
+          <ul v-if="alertErrors.length">
+            <li v-for="(error, index) in alertErrors" :key="index">{{ error }}</li>
+          </ul>
+        </NcNoteCard>
         <div class="form-actions">
           <NcButton type="submit" variant="primary" :disabled="loading">
             {{ loading ? t('verein', 'Saving…') : (editingId ? t('verein', 'Save') : t('verein', 'Add')) }}
@@ -708,6 +708,8 @@ export default {
     const editingId = ref(null)
     const alertError = ref('')
     const alertErrors = ref([])
+    const alertCard = ref(null)
+    watch(alertCard, card => card?.$el.scrollIntoView({ block: 'nearest' }))
     const category = ref('active')
 
     const roleOptions = [
@@ -1173,6 +1175,7 @@ export default {
     const showForm = ref(false)
     const formSection = ref(null)
     const revealForm = () => {
+      alertError.value = ''
       showForm.value = true
       nextTick(() => formSection.value?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
     }
@@ -1413,7 +1416,8 @@ export default {
       pickMandateFile,
       mandateFileUrl,
       alertError,
-      alertErrors
+      alertErrors,
+      alertCard
     }
   }
 }
@@ -1579,6 +1583,10 @@ export default {
 /* "Adults (€60.00) – default" does not fit into one cell */
 @media (min-width: 900px) {
   .fee-rate-select { grid-column: span 2; }
+}
+
+.form-error {
+  grid-column: 1 / -1;
 }
 
 .form-actions {
