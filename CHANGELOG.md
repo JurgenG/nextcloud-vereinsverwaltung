@@ -19,6 +19,7 @@ Alle wichtigen Änderungen dieser App. Das Format folgt [Keep a Changelog](https
 - **Gruppen zählen überall gleich:** Wer eine Gruppe zu einem späteren Tag verlässt, fehlte sofort in der Gruppenliste, war für die Abteilungsleitung aber noch sichtbar. Jetzt zählt der letzte Tag überall mit.
 - **Geburtstage und Jubiläen im Dashboard kurz nach Mitternacht:** Die Liste begann in den ersten ein bis zwei Stunden des Tages noch mit dem Vortag.
 - **„Bezahlt am“ zeigt den richtigen Tag:** Zahlungen kurz nach Mitternacht standen mit dem Vortag in der Liste (gespeichert wurde die UTC-Zeit).
+- **Alter und Mitgliedsjahre kurz nach Mitternacht:** Am Geburtstag stand in den ersten ein bis zwei Stunden noch das alte Alter in der Mitgliederliste.
 
 ### 🔒 Sicherheit
 - **Gelöschte Konten hinterlassen keine Rechte:** Wird ein Nextcloud-Konto gelöscht, entfernt die App seine Rollen und die Verknüpfung mit dem Mitglied. Bisher bekam ein neues Konto mit demselben Benutzernamen die Rechte und „Meine Daten“ der früheren Person. Das Mitglied selbst bleibt erhalten.
