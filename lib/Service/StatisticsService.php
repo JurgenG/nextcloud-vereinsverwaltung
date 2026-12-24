@@ -67,7 +67,7 @@ class StatisticsService {
      * birthDate set, soonest first.
      */
     private function getUpcomingBirthdays(array $members, int $limit = 5): array {
-        $today = new \DateTime('today');
+        $today = new \DateTime(Clock::todayOf($this->clock));
         $upcoming = [];
 
         foreach ($members as $member) {
@@ -98,7 +98,7 @@ class StatisticsService {
      * with a joinDate set, soonest first.
      */
     private function getUpcomingAnniversaries(array $members, int $limit = 5): array {
-        $today = new \DateTime('today');
+        $today = new \DateTime(Clock::todayOf($this->clock));
         $upcoming = [];
 
         foreach ($members as $member) {
