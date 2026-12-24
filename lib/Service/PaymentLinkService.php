@@ -424,6 +424,7 @@ class PaymentLinkService {
             $out[] = $this->doc->t('%1$s: %2$s, due on %3$s', [$text, Formats::money($this->doc, $row['amount']), Formats::date($this->doc, $row['dueDate'])]);
             $out[] = ['text' => $this->doc->t('Pay online now'), 'url' => $row['url']];
         }
+        $out[] = $this->doc->t('If your payment doesn’t go through, you can use the same link to try again.');
         $out[] = $this->doc->t('The payment is handled by Mollie. If you have already paid, please ignore this email.');
         $out[] = $this->doc->t('Kind regards
 
