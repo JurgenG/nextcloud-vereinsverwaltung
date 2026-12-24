@@ -129,6 +129,10 @@ class MemberService {
      *   mandateReference, mandateDate, mandateFile
      */
     public function create(int $clubId, array $data): Member {
+        return $this->atomically(fn () => $this->doCreate($clubId, $data));
+    }
+
+    private function doCreate(int $clubId, array $data): Member {
         $this->clubMapper->find($clubId);
         // before anything is written: a refused number must not leave a person without membership behind
         $this->checkMemberNumber($clubId, $data, null);
@@ -302,13 +306,14 @@ class MemberService {
     }
 
     /**
-     * Runs $work in one transaction (without a connection, e.g. in unit tests, just runs it).
+     * Runs $work in one transaction (without a connection, e.g. in unit tests, just runs it). Also for callers that
+     * write more about the member, e.g. the club's own fields.
      *
      * @template T
      * @param callable(): T $work
      * @return T
      */
-    private function atomically(callable $work): mixed {
+    public function atomically(callable $work): mixed {
         if ($this->db === null) {
             return $work();
         }
@@ -323,22 +328,28 @@ class MemberService {
         }
     }
 
-    /**
-     * Removes the person from the club: their membership and this club's
-     * fees for them. The person record itself is deleted only when no other
-     * club still has them as a member.
-     */
     /** Open and overdue fees of the member in this club, which removing would cancel. */
     public function openFeeCount(int $clubId, int $id): int {
         return $this->feeMapper->countOpenOfMember($id, $clubId);
     }
 
     /**
+     * Removes the person from the club: their membership; the fees stay as a record. The person record itself is
+     * deleted only when no other club still has them as a member.
+     *
      * @param bool $cancelOpenFees the caller confirmed that the member's open fees get cancelled; without it a member
      *   with open fees is not removed
      * @throws ValidationException
      */
     public function remove(int $clubId, int $id, bool $cancelOpenFees = false): void {
+        $this->atomically(function () use ($clubId, $id, $cancelOpenFees): void {
+            // a fee run or SEPA export at the same moment must not leave a fee behind
+            $this->clubMapper->lockForUpdate($clubId);
+            $this->doRemove($clubId, $id, $cancelOpenFees);
+        });
+    }
+
+    private function doRemove(int $clubId, int $id, bool $cancelOpenFees): void {
         $member = $this->find($clubId, $id);
         if (!$cancelOpenFees && $this->openFeeCount($clubId, $id) > 0) {
             throw new ValidationException($this->l->t('The member still has open fees: confirm that they are canceled to remove the member'));
@@ -410,6 +421,10 @@ class MemberService {
      * @throws ValidationException if already anonymized or still an active member somewhere
      */
     public function anonymize(int $id): Member {
+        return $this->atomically(fn () => $this->doAnonymize($id));
+    }
+
+    private function doAnonymize(int $id): Member {
         $member = $this->mapper->find($id);
         if ($member->getAnonymizedAt() !== null) {
             throw new ValidationException($this->l->t('The person is already anonymized'));

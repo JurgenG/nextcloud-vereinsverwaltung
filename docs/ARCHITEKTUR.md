@@ -73,6 +73,10 @@ einer Transaktion; passt sie nicht mehr, kommt 412 und nichts wird geschrieben. 
 mit. Für Werkzeuge, die nur Kündigungen verarbeiten, ändert `PUT /members/{id}/leave-date` allein das Austrittsdatum
 (#68) mit denselben Sperrregeln wie das Formular (bei verknüpftem Konto nur mit „Rollen verwalten“).
 
+Anlegen, Entfernen und Anonymisieren schreiben in mehrere Tabellen und laufen deshalb samt den eigenen Feldern in einer
+Transaktion (`MemberService::atomically()`): entweder alles oder nichts. Entfernen sperrt dabei den Verein, damit ein
+gleichzeitiger Beitragslauf oder SEPA-Export dem Mitglied keinen Beitrag mehr hinterlässt.
+
 Beiträge haben ebenso eine `revision` (`Fee::revision()`, in `GET /finance`). Das Beitragsformular schickt sie beim Speichern
 mit; `FeeService::update()` sperrt den Verein, vergleicht und antwortet mit 412, wenn der Beitrag inzwischen geändert wurde
 (z. B. als bezahlt markiert oder per SEPA exportiert). Sonst würde ein altes Formular ihn wieder auf
