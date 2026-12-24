@@ -476,6 +476,40 @@ class MemberServiceTest extends TestCase {
         $this->assertNull($member->getMembership()->getFeeRateId(), 'empty = cleared');
     }
 
+    // --- several writes, one transaction
+
+    /** @dataProvider multiStepWrites */
+    public function testAFailureHalfwayRollsEverythingBack(callable $act): void {
+        $db = $this->createMock(\OCP\IDBConnection::class);
+        $db->expects($this->once())->method('beginTransaction');
+        $db->expects($this->once())->method('rollBack');
+        $db->expects($this->never())->method('commit');
+        $left = $this->membership(8, 1);
+        $left->setLeaveDate('2024-01-01');
+        $member = $this->person(8);
+        $member->setMembership($left);
+        $this->members->method('find')->willReturn($member);
+        $this->members->method('findInClub')->willReturn($member);
+        $this->members->method('insert')->willReturn($member);
+        $this->members->method('update')->willReturnArgument(0);
+        $this->memberships->method('findByMember')->willReturn([$left]);
+        $this->memberships->method('insert')->willThrowException(new \RuntimeException('database gone'));
+        $this->memberships->method('delete')->willThrowException(new \RuntimeException('database gone'));
+        $this->fees->method('clearMemberName')->willThrowException(new \RuntimeException('database gone'));
+        $service = new MemberService($this->members, $this->memberships, $this->fees, $this->clubs, $this->userManager, $this->feeRates, db: $db);
+
+        $this->expectExceptionMessage('database gone');
+        $act($service);
+    }
+
+    public static function multiStepWrites(): array {
+        return [
+            'create' => [fn (MemberService $s) => $s->create(1, ['name' => 'Neu'])],
+            'remove' => [fn (MemberService $s) => $s->remove(1, 8)],
+            'anonymize' => [fn (MemberService $s) => $s->anonymize(8)],
+        ];
+    }
+
     // --- anonymize()
 
     public function testAnonymizeRejectsAnActiveMembership(): void {

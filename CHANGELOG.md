@@ -9,6 +9,7 @@ Alle wichtigen Änderungen dieser App. Das Format folgt [Keep a Changelog](https
 ### 🐛 Behoben
 - **Altes Beitragsformular überschreibt keine Zahlung mehr:** Wurde ein Beitrag bezahlt oder per SEPA exportiert, während jemand sein Formular offen hatte, setzte das Speichern ihn wieder auf „unbezahlt“, und er konnte ein zweites Mal eingezogen werden. Jetzt erscheint ein Hinweis, und die Liste zeigt den aktuellen Stand.
 - **Stornierte Beiträge zählen nicht mehr als ausstehend:** „Gesamt ausstehend“ im Reiter „Finanzen“ enthielt auch stornierte Beiträge.
+- **Mitglieder anlegen, entfernen und anonymisieren ganz oder gar nicht:** Ein Fehler mittendrin (z. B. eine nicht mehr vorhandene zahlende Person) konnte Personen ohne Mitgliedschaft oder halb entfernte Daten zurücklassen. Jetzt wird dann alles zurückgenommen.
 
 ### 🔒 Sicherheit
 - **Gelöschte Konten hinterlassen keine Rechte:** Wird ein Nextcloud-Konto gelöscht, entfernt die App seine Rollen und die Verknüpfung mit dem Mitglied. Bisher bekam ein neues Konto mit demselben Benutzernamen die Rechte und „Meine Daten“ der früheren Person. Das Mitglied selbst bleibt erhalten.
