@@ -255,6 +255,17 @@ Oberfläche schickt 20), jede Zeile über `MemberService::create()` samt Protoko
 - `SepaServiceTest` prüft die Datei gegen das offizielle Schema pain.008.001.02; die XSD wird wegen der ISO-Lizenz nicht
   eingecheckt, sondern in der CI geladen (Commit und Prüfsumme fest, siehe `.github/workflows/tests.yml`).
 
+## Online-Zahlung (Mollie)
+Bisher nur der Zugang; Zahlungslinks folgen (siehe `ROADMAP.md`).
+- Jeder Verein hinterlegt seinen eigenen API-Schlüssel (`PUT /clubs/{clubId}/mollie`, Recht „Verein verwalten“ wie bei den
+  Bankkonten). Es gibt keinen Schlüssel für die ganze Instanz und keinen Rückfall auf den eines anderen Vereins.
+- Gespeichert wird nur, was Mollie annimmt: `MollieKeyService` fragt `GET /v2/profiles/me` und zeigt danach den Namen des
+  Mollie-Profils und ob es ein Test- oder Live-Schlüssel ist. Ist Mollie nicht erreichbar, bleibt der alte Schlüssel.
+- Er liegt verschlüsselt in Nextclouds `ICredentialsManager`, nicht in den Tabellen der App, und damit nicht in Sicherungen.
+  Keine Antwort enthält ihn; das Protokoll nennt nur `test` oder `live`, das Nextcloud-Log keine Anfragedaten.
+- Beim Löschen des Vereins und bei jeder Wiederherstellung wird er entfernt: Danach kann dieselbe Vereins-ID ein anderer
+  Verein sein, dessen Zahlungen sonst auf dem falschen Konto landen würden.
+
 ## Sicherung
 Täglich läuft ein Nextcloud-Hintergrundjob (`DailyBackupJob`), der alle Vereinstabellen als komprimierte JSON-Datei im
 App-Datenordner ablegt (`BackupService`). Alte Sicherungen werden nach 30 Tagen gelöscht, die neuesten 7 bleiben immer erhalten,

@@ -36,11 +36,11 @@ Stand: Version 1.30.0-beta.1. Die Reihenfolge ist keine Zusage, sondern die aktu
 
 ### Online-Zahlung über Mollie (Entwurf)
 
-Vereine können offene Beiträge zusätzlich zum SEPA-Einzug über einen Zahlungslink von [Mollie](https://docs.mollie.com/reference/create-payment-link) bezahlen lassen. Freiwillig je Verein; ohne API-Schlüssel ändert sich nichts. Noch nicht begonnen und noch nicht abgestimmt.
+Vereine können offene Beiträge zusätzlich zum SEPA-Einzug über einen Zahlungslink von [Mollie](https://docs.mollie.com/reference/create-payment-link) bezahlen lassen. Freiwillig je Verein; ohne API-Schlüssel ändert sich nichts. In Arbeit: Der API-Schlüssel je Verein ist fertig, der Rest von Schritt 1 folgt. Mit dem Projekt noch nicht abgestimmt.
 
 **Schritt 1: Zahlungslink per E-Mail**
 
-- API-Schlüssel je Verein in den Vereinseinstellungen: verschlüsselt gespeichert, nie wieder angezeigt, nicht in Sicherungen, API-Antworten oder Protokoll. Nach einer Wiederherstellung muss er neu eingegeben werden.
+- **Fertig:** API-Schlüssel je Verein, eingetragen von allen, die „Verein verwalten“ dürfen, nicht zentral für die ganze Instanz: vor dem Speichern bei Mollie geprüft, verschlüsselt gespeichert, nie wieder angezeigt, nicht in Sicherungen, API-Antworten oder Protokoll. Nach einer Wiederherstellung muss er neu eingegeben werden. Mit einem Testschlüssel (`test_…`) lässt sich alles ohne echtes Geld ausprobieren.
 - „Zahlungslink senden“ für offene und überfällige Beiträge, mit Vorschau: ein Link je Beitrag, nur einmal bezahlbar, Versand über den Nextcloud-Mailserver. Wer keine E-Mail-Adresse hat, wird genannt.
 - Ein Hintergrundjob fragt bei Mollie nach und setzt bezahlte Beiträge auf „bezahlt“, mit Eintrag im Protokoll. Kein Webhook: Die App braucht keine öffentlich erreichbare Adresse, dafür erscheinen Zahlungen verzögert.
 - Kein Beitrag wird doppelt kassiert: Der SEPA-Export überspringt Beiträge mit aktivem Link und nennt den Grund. Wird ein Beitrag storniert, gelöscht, von Hand als bezahlt markiert oder im Betrag geändert, wird der Link bei Mollie archiviert. Geht trotzdem Geld ein, wird das gemeldet und nicht stillschweigend verbucht.
@@ -55,8 +55,8 @@ Vereine können offene Beiträge zusätzlich zum SEPA-Einzug über einen Zahlung
 **Vorher zu klären**
 
 - Zustimmung im Projekt: Es wäre der erste externe Zahlungsdienst der App.
-- Mit einem Mollie-Testschlüssel prüfen, was die Dokumentation offenlässt: was beim Archivieren mit einer bereits begonnenen Zahlung geschieht und woran ein bezahlter Link sicher zu erkennen ist.
-- Welches Recht nötig ist, um den Schlüssel zu hinterlegen und Links zu versenden.
+- Mit einem Testschlüssel prüfen, was die Dokumentation offenlässt: was beim Archivieren mit einer bereits begonnenen Zahlung geschieht und woran ein bezahlter Link sicher zu erkennen ist.
+- Welches Recht nötig ist, um Links zu versenden (den Schlüssel hinterlegt, wer „Verein verwalten“ darf).
 
 ## Bekannte Einschränkungen
 
