@@ -73,6 +73,9 @@ class MollieKeyServiceTest extends TestCase {
         $logger->method('warning')->willReturnCallback(function ($message, array $context = []): void {
             $this->log[] = $message . print_r($context, true);
         });
+        $logger->method('log')->willReturnCallback(function ($level, $message, array $context = []): void {
+            $this->log[] = $message . print_r($context, true);
+        });
         $links = $this->createMock(PaymentLinkMapper::class);
         $links->method('findByStatusInClub')->willReturnCallback(fn (string $status, int $clubId) => $status === 'active' ? $this->activeLinks : []);
         $l10n = SourceL10n::fromAppLanguage('de');
