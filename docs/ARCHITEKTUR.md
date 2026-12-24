@@ -109,7 +109,7 @@ Vorgesehen für ruhende Mitgliedschaften oder laufende Klärungen, nicht als Ers
 
 ## Änderungsprotokoll
 Jede Änderung an Mitgliedern/Mitgliedschaften, Beiträgen, Beitragskategorien, Vereinen (inkl. Bankkonten,
-Rollen-Zuordnung) und Rollen/Zuweisungen wird protokolliert: wer (Nextcloud-Konto, Anzeigename zum Zeitpunkt
+Rollen-Zuordnung) und Rollen/Zuweisungen (auch das Übernehmen einer Person aus einem anderen Verein) wird protokolliert: wer (Nextcloud-Konto, Anzeigename zum Zeitpunkt
 der Änderung), wann, welche Aktion (anlegen/ändern/löschen/deaktivieren/aktivieren/…) und bei Änderungen welche
 Felder von welchem auf welchen Wert. Rein anfügend, nichts wird nachträglich bearbeitet.
 **Aufbewahrung:** Einträge zu Mitgliedern, Mitgliedschaften, Beiträgen und Rollenzuweisungen (also zu Personen, ihren
