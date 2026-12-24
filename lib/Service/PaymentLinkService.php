@@ -40,6 +40,8 @@ class PaymentLinkService {
     private const PAYABLE = ['open', 'overdue'];
     /** payments that can still become paid */
     private const IN_PROGRESS = ['open', 'pending', 'authorized'];
+    /** longer than the 15 minutes a checkout stays open */
+    private const RETRY_SECONDS = 3600;
     private const UNSUCCESSFUL = ['failed', 'canceled', 'expired'];
     /** a link still without an id at Mollie after this time belongs to a request that died */
     private const RESERVATION_SECONDS = 3600;
@@ -252,7 +254,7 @@ class PaymentLinkService {
             throw $this->mollie->unavailable('HTTP ' . $archived['status'] . ' for archiving a link');
         }
         foreach ($payments as $payment) {
-            if (in_array($payment['status'] ?? null, self::IN_PROGRESS, true)) {
+            if (self::mayStillBePaid($payment)) {
                 $link->setUrl(null);
                 $this->links->update($link);
                 return 'active';
@@ -272,6 +274,13 @@ class PaymentLinkService {
             throw $this->mollie->unavailable('HTTP ' . $answer['status'] . ' for the payments of a link');
         }
         return $payments;
+    }
+
+    /** A failed payment is not always final: Mollie lets the person try again until the payment expires. */
+    private static function mayStillBePaid(array $payment): bool {
+        $status = $payment['status'] ?? null;
+        return in_array($status, self::IN_PROGRESS, true)
+            || ($status === 'failed' && strtotime((string)($payment['createdAt'] ?? '')) > time() - self::RETRY_SECONDS);
     }
 
     private function paidOne(array $payments): ?array {
