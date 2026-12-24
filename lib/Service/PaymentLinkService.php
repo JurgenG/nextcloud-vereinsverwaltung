@@ -40,6 +40,7 @@ class PaymentLinkService {
     private const PAYABLE = ['open', 'overdue'];
     /** payments that can still become paid */
     private const IN_PROGRESS = ['open', 'pending', 'authorized'];
+    private const UNSUCCESSFUL = ['failed', 'canceled', 'expired'];
     /** a link still without an id at Mollie after this time belongs to a request that died */
     private const RESERVATION_SECONDS = 3600;
 
@@ -223,6 +224,12 @@ class PaymentLinkService {
             $this->finish($link, 'closed');
         } elseif (($paid = $this->paidOne($payments)) !== null) {
             $this->settle($link, $paid);
+        } else {
+            $failed = array_filter($payments, fn (array $p) => in_array($p['status'] ?? null, self::UNSUCCESSFUL, true));
+            if ($failed !== []) {
+                $link->setFailedAt(max(array_map(fn (array $p) => self::utc($p['failedAt'] ?? $p['canceledAt'] ?? $p['expiredAt'] ?? $p['createdAt'] ?? null), $failed)));
+                $this->links->update($link);
+            }
         }
     }
 
@@ -287,7 +294,7 @@ class PaymentLinkService {
             $fee = $this->feeOf($link);
             $matches = $fee !== null && $this->matches($link, $fee)
                 && ($payment['amount'] ?? null) == $this->amount($link->getAmountCents());
-            $booked = $matches && $this->fees->markPaidInClub($clubId, [$link->getFeeId()], $this->paidAt($payment), self::PAYABLE) === 1;
+            $booked = $matches && $this->fees->markPaidInClub($clubId, [$link->getFeeId()], self::utc($payment['paidAt'] ?? null), self::PAYABLE) === 1;
             $current->setStatus($booked ? 'paid' : 'unexpected');
             $current->setPaymentId((string)($payment['id'] ?? ''));
             $this->links->update($current);
@@ -397,7 +404,8 @@ class PaymentLinkService {
                 'dueDate' => substr((string)$fee->getDueDate(), 0, 10),
                 'description' => $fee->getDescription(),
                 'reason' => $reason,
-                'link' => $link === null ? null : ['id' => $link->getId(), 'url' => $link->getUrl(), 'createdAt' => $link->getCreatedAt()],
+                'link' => $link === null ? null : ['id' => $link->getId(), 'url' => $link->getUrl(), 'createdAt' => $link->getCreatedAt(),
+                    'failedAt' => $link->getFailedAt() === null ? null : str_replace(' ', 'T', $link->getFailedAt()) . 'Z'],
                 'fee' => $fee,
                 'payer' => $payer,
             ];
@@ -501,9 +509,9 @@ The board
         return ['currency' => 'EUR', 'value' => number_format($cents / 100, 2, '.', '')];
     }
 
-    private function paidAt(array $payment): string {
+    private static function utc(?string $time): string {
         try {
-            $time = new \DateTimeImmutable((string)($payment['paidAt'] ?? 'now'));
+            $time = new \DateTimeImmutable($time ?? 'now');
         } catch (\Exception) {
             $time = new \DateTimeImmutable();
         }

@@ -288,6 +288,8 @@ Zahlungslinks per E-Mail, freiwillig je Verein; ohne API-Schlüssel ändert sich
 - **Kein doppelter Einzug:** Ein Beitrag mit aktivem Link kommt nicht in die SEPA-Datei, sondern mit Grund in „nicht enthalten“.
   Link anlegen und SEPA-Export sperren beide den Verein (`lockForUpdate`). Zurückgezogen gilt ein Link erst, wenn er
   archiviert ist **und** keine Zahlung mehr läuft (`open`, `pending`, `authorized`).
+- Fehlgeschlagene, abgebrochene und abgelaufene Zahlungsversuche ändern am Link nichts (er bleibt bezahlbar); der Zeitpunkt des
+  letzten (`failed_at`) steht im Reiter „Finanzen“ neben dem Link. Die zahlende Person sieht das Ergebnis bei Mollie.
 - Geld für einen nicht mehr passenden Beitrag wird nie still verbucht, sondern im Reiter „Finanzen“ gemeldet.
 - Rückerstattungen und Rückbuchungen erkennt die App nicht; der Beitrag wird dann von Hand wieder geöffnet.
 - Datenschutz: Mollie verarbeitet die Zahlungsdaten der Mitglieder; der Verein nennt das in seiner Datenschutzerklärung. Mollie

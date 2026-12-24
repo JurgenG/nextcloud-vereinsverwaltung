@@ -35,6 +35,8 @@ use OCP\AppFramework\Db\Entity;
  * @method void setCreatedAt(string $createdAt)
  * @method string|null getCheckedAt()
  * @method void setCheckedAt(?string $checkedAt)
+ * @method string|null getFailedAt()
+ * @method void setFailedAt(?string $failedAt)
  */
 class PaymentLink extends Entity {
     protected ?int $clubId = null;
@@ -49,6 +51,8 @@ class PaymentLink extends Entity {
     protected ?string $paymentId = null;
     protected ?string $createdAt = null;
     protected ?string $checkedAt = null;
+    /** last failed, canceled or expired payment attempt */
+    protected ?string $failedAt = null;
 
     public function __construct() {
         $this->addType('clubId', 'integer');
