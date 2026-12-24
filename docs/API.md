@@ -40,6 +40,14 @@ Alle Adressen liegen unter `/index.php/apps/verein`. Anfragen brauchen eine ange
 | POST | `/backup-upload/restore` | `verein.backup.restore` (übergreifend) |
 | GET | `/backups/{name}` | `verein.backup.restore` (übergreifend) |
 
+## Online-Zahlung (Mollie)
+
+| Methode | Pfad | Erforderliches Recht |
+|---|---|---|
+| GET | `/clubs/{clubId}/mollie` | `verein.club.manage` |
+| PUT | `/clubs/{clubId}/mollie` | `verein.club.manage` |
+| DELETE | `/clubs/{clubId}/mollie` | `verein.club.manage` |
+
 ## Meine Daten (Selbstauskunft)
 
 | Methode | Pfad | Erforderliches Recht |

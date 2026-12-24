@@ -58,6 +58,7 @@ function generateApiDocs(string $root): string {
         'me' => 'Meine Daten (Selbstauskunft)',
         'auditLog' => 'Änderungsprotokoll',
         'backup' => 'Sicherungen',
+        'mollie' => 'Online-Zahlung (Mollie)',
         'page' => 'Oberfläche',
     ];
 
