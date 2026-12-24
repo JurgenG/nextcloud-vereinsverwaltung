@@ -75,7 +75,8 @@ mit. Für Werkzeuge, die nur Kündigungen verarbeiten, ändert `PUT /members/{id
 
 Anlegen, Entfernen und Anonymisieren schreiben in mehrere Tabellen und laufen deshalb samt den eigenen Feldern in einer
 Transaktion (`MemberService::atomically()`): entweder alles oder nichts. Entfernen sperrt dabei den Verein, damit ein
-gleichzeitiger Beitragslauf oder SEPA-Export dem Mitglied keinen Beitrag mehr hinterlässt.
+gleichzeitiger Beitragslauf oder SEPA-Export dem Mitglied keinen Beitrag mehr hinterlässt. Auch einen Verein löscht
+`ClubService::delete()` in einer Transaktion.
 
 Beiträge haben ebenso eine `revision` (`Fee::revision()`, in `GET /finance`). Das Beitragsformular schickt sie beim Speichern
 mit; `FeeService::update()` sperrt den Verein, vergleicht und antwortet mit 412, wenn der Beitrag inzwischen geändert wurde
