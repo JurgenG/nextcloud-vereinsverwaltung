@@ -1260,7 +1260,8 @@ OC.L10N.register(
         "Add, keep the other values": "Toevoegen, andere waarden behouden",
         "Remove, keep the other values": "Verwijderen, andere waarden behouden",
         "Replace all values": "Alle waarden vervangen",
-        "Values": "Waarden"
+        "Values": "Waarden",
+        "The fee was changed in the meantime. Please check it and try again.": "Het lidgeld werd intussen gewijzigd. Controleer het en probeer opnieuw."
     },
     "nplurals=2; plural=(n != 1);"
 );

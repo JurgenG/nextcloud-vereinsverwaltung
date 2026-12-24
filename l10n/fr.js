@@ -1260,7 +1260,8 @@ OC.L10N.register(
         "Add, keep the other values": "Ajouter, conserver les autres valeurs",
         "Remove, keep the other values": "Retirer, conserver les autres valeurs",
         "Replace all values": "Remplacer toutes les valeurs",
-        "Values": "Valeurs"
+        "Values": "Valeurs",
+        "The fee was changed in the meantime. Please check it and try again.": "La cotisation a été modifiée entre-temps. Veuillez la vérifier et réessayer."
     },
     "nplurals=2; plural=(n > 1);"
 );

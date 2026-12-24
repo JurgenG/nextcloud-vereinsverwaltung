@@ -1260,7 +1260,8 @@ OC.L10N.register(
         "Select all shown": "Alle angezeigten auswählen",
         "Clear selection": "Auswahl aufheben",
         "Change selected": "Ausgewählte ändern",
-        "Select {name}": "{name} auswählen"
+        "Select {name}": "{name} auswählen",
+        "The fee was changed in the meantime. Please check it and try again.": "Der Beitrag wurde inzwischen geändert. Bitte prüfen und erneut versuchen."
     },
     "nplurals=2; plural=(n != 1);"
 );

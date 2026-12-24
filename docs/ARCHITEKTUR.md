@@ -69,6 +69,11 @@ einer Transaktion; passt sie nicht mehr, kommt 412 und nichts wird geschrieben. 
 mit. Für Werkzeuge, die nur Kündigungen verarbeiten, ändert `PUT /members/{id}/leave-date` allein das Austrittsdatum
 (#68) mit denselben Sperrregeln wie das Formular (bei verknüpftem Konto nur mit „Rollen verwalten“).
 
+Beiträge haben ebenso eine `revision` (`Fee::revision()`, in `GET /finance`). Das Beitragsformular schickt sie beim Speichern
+mit; `FeeService::update()` sperrt den Verein, vergleicht und antwortet mit 412, wenn der Beitrag inzwischen geändert wurde
+(z. B. als bezahlt markiert oder per SEPA exportiert). Sonst würde ein altes Formular ihn wieder auf
+„offen“ setzen und er würde ein zweites Mal eingezogen.
+
 ## Mehrere Mitglieder auf einmal ändern
 `POST /members/bulk` (#75, `MemberBulkService`) ändert für eine Liste von Mitgliedern ein eigenes Feld, fügt sie einer
 Gruppe hinzu oder setzt die Beitragskategorie. Vorschau und Ausführung sind derselbe Lauf in einer Transaktion; die

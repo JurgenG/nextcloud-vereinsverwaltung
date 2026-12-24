@@ -6,6 +6,9 @@ Alle wichtigen Änderungen dieser App. Das Format folgt [Keep a Changelog](https
 
 ## [1.30.0-beta.2] - 2026-12-24
 
+### 🐛 Behoben
+- **Altes Beitragsformular überschreibt keine Zahlung mehr:** Wurde ein Beitrag bezahlt oder per SEPA exportiert, während jemand sein Formular offen hatte, setzte das Speichern ihn wieder auf „unbezahlt“, und er konnte ein zweites Mal eingezogen werden. Jetzt erscheint ein Hinweis, und die Liste zeigt den aktuellen Stand.
+
 ---
 
 ## [1.30.0-beta.1] - 2026-12-24
