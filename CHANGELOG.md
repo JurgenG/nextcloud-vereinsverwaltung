@@ -24,6 +24,7 @@ Alle wichtigen Änderungen dieser App. Das Format folgt [Keep a Changelog](https
 
 ### 🔄 Geändert
 - Fehlermeldungen beim Speichern eines Mitglieds und im Dashboard erscheinen als Nextcloud-Hinweis und bleiben stehen, statt nach 5 Sekunden zu verschwinden.
+- Die Vorschau vor dem Zurückspielen einer Sicherung zählt die vorhandenen Daten, statt sie (samt Fotos) komplett zu laden.
 
 ---
 

@@ -312,7 +312,10 @@ class BackupService {
     public function currentCounts(): array {
         $counts = [];
         foreach (self::TABLES as $table) {
-            $counts[$table] = count($this->dumpTable($table));
+            $qb = $this->db->getQueryBuilder();
+            $result = $qb->select($qb->func()->count('*', 'n'))->from($table)->executeQuery();
+            $counts[$table] = (int)$result->fetchOne();
+            $result->closeCursor();
         }
         return $counts;
     }
