@@ -55,6 +55,7 @@
                 <td>
                   <div v-if="f.link" class="link">
                     <span>{{ f.link.url ? t('verein', 'created on {date}', { date: formatDate(f.link.createdAt.slice(0, 10)) }) : t('verein', 'being withdrawn') }}</span>
+                    <span v-if="f.link.failedAt" class="warning-text">{{ t('verein', 'unsuccessful payment attempt on {date}', { date: formatDate(f.link.failedAt) }) }}</span>
                     <NcButton v-if="f.link.url" variant="tertiary" :disabled="busy" :aria-label="t('verein', 'Withdraw the payment link of {name}', { name: f.name })" @click="withdraw(f)">{{ t('verein', 'Withdraw') }}</NcButton>
                   </div>
                   <span v-else class="hint">{{ f.reason || '–' }}</span>

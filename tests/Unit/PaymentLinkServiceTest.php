@@ -237,6 +237,37 @@ class PaymentLinkServiceTest extends TestCase {
         $this->assertNotNull($this->service->overview(self::CLUB)['fees'][0]['reason']);
     }
 
+    /** @dataProvider unsuccessful */
+    public function testTheLastUnsuccessfulAttemptIsShownAndTheLinkStaysPayable(string $status, string $field): void {
+        $this->service->send(self::CLUB, [10]);
+        $this->assertNull($this->service->overview(self::CLUB)['fees'][0]['link']['failedAt']);
+        $this->mollie['pl_1']['payments'] = [
+            ['id' => 'tr_2', 'status' => $status, 'createdAt' => '2026-12-24T09:00:00+01:00', $field => '2026-12-24T10:00:00+01:00'],
+            ['id' => 'tr_1', 'status' => 'failed', 'createdAt' => '2026-12-20T09:00:00+01:00'],
+        ];
+
+        $this->service->reconcile(self::CLUB);
+
+        $this->assertSame('2026-12-24T09:00:00Z', $this->service->overview(self::CLUB)['fees'][0]['link']['failedAt']);
+        $this->assertSame('active', $this->links[1]->getStatus());
+        $this->assertFalse($this->mollie['pl_1']['archived']);
+
+        $this->pay('pl_1');
+        $this->service->reconcile(self::CLUB);
+        $this->assertSame('paid', $this->fees[10]->getStatus(), 'a later attempt succeeds');
+    }
+
+    public static function unsuccessful(): array {
+        return [['failed', 'failedAt'], ['canceled', 'canceledAt'], ['expired', 'expiredAt']];
+    }
+
+    public function testAPaymentInProgressIsNoFailedAttempt(): void {
+        $this->service->send(self::CLUB, [10]);
+        $this->pay('pl_1', 'open');
+        $this->service->reconcile(self::CLUB);
+        $this->assertNull($this->service->overview(self::CLUB)['fees'][0]['link']['failedAt']);
+    }
+
     public function testAFailedEmailWithdrawsTheNewLink(): void {
         $this->mailWorks = false;
         $result = $this->service->send(self::CLUB, [10]);
