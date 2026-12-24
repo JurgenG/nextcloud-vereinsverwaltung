@@ -10,7 +10,8 @@
     size="normal"
     @update:open="(v) => { if (!v) close() }"
   >
-    <div v-if="member" class="remove-dialog">
+    <!-- NcDialog ignores Escape while an input has the focus, and it starts on the checkbox -->
+    <div v-if="member" class="remove-dialog" @keydown.esc="close">
       <p>{{ t('verein', 'Remove {name} from the club? Paid fees stay on record in the fee list; the person remains in other clubs.', { name: fullName }) }}</p>
       <template v-if="openFees > 0">
         <p class="warning-text">{{ n('verein', 'The member has %n open fee.', 'The member has %n open fees.', openFees) }}</p>
