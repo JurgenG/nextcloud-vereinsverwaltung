@@ -99,6 +99,9 @@ class StatisticsServiceTest extends TestCase {
         $this->assertSame(2, $stats['counts']['due']);
         $this->assertSame(30.0, $stats['overdueAmount']);
         $this->assertSame(30.0, $stats['paidAmount']);
+        $this->assertSame(30.0, $stats['collectingAmount']);
+        $this->assertSame(1, $stats['counts']['collecting']);
+        $this->assertSame($stats['totalAmount'], $stats['pendingAmount'] + $stats['collectingAmount'] + $stats['overdueAmount'] + $stats['paidAmount'], 'no money missing');
         $this->assertSame(190.0, $stats['totalAmount']);
         $this->assertSame(7, $stats['counts']['total']);
     }
