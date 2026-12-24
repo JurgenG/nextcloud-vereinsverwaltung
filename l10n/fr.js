@@ -1005,7 +1005,6 @@ OC.L10N.register(
         "The backup was made with a newer version of the app (%1$s, installed: %2$s). Update the app first.": "La sauvegarde a été réalisée avec une version plus récente de l’application (%1$s, installée : %2$s). Mettez d’abord l’application à jour.",
         "The file is not a valid backup of this app": "Le fichier n’est pas une sauvegarde valide de cette application",
         "No backup file was uploaded": "Aucun fichier de sauvegarde n’a été téléversé",
-        "The file is too large for a backup of this app": "Le fichier est trop volumineux pour une sauvegarde de cette application",
         "The restore failed, nothing was changed. The details are in the Nextcloud log.": "La restauration a échoué, rien n’a été modifié. Les détails figurent dans le journal de Nextcloud.",
         "Member number": "Numéro de membre",
         "optional": "facultatif",
@@ -1261,7 +1260,8 @@ OC.L10N.register(
         "Remove, keep the other values": "Retirer, conserver les autres valeurs",
         "Replace all values": "Remplacer toutes les valeurs",
         "Values": "Valeurs",
-        "The fee was changed in the meantime. Please check it and try again.": "La cotisation a été modifiée entre-temps. Veuillez la vérifier et réessayer."
+        "The fee was changed in the meantime. Please check it and try again.": "La cotisation a été modifiée entre-temps. Veuillez la vérifier et réessayer.",
+        "The file is too large to upload. An administrator can restore it on the server with “occ verein:backup:restore” and the path of the file.": "Le fichier est trop volumineux pour être téléversé. Un administrateur peut le restaurer sur le serveur avec « occ verein:backup:restore » et le chemin du fichier."
     },
     "nplurals=2; plural=(n > 1);"
 );

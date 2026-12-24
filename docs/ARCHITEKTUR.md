@@ -277,6 +277,8 @@ Täglich läuft ein Nextcloud-Hintergrundjob (`DailyBackupJob`), der alle Verein
 App-Datenordner ablegt (`BackupService`). Alte Sicherungen werden nach 30 Tagen gelöscht, die neuesten 7 bleiben immer erhalten,
 höchstens 100 werden aufbewahrt. Nextcloud-Administratoren sehen die Liste im Reiter „Verein“, können sofort sichern und
 herunterladen. Die Sicherung braucht keine Datenbank-Werkzeuge und läuft auf jeder von Nextcloud unterstützten Datenbank.
+Hochgeladene Sicherungen dürfen 100 MB groß sein (Fotos lassen sich kaum komprimieren), höchstens aber so groß, wie PHP es zulässt
+(`upload_max_filesize`); größere spielt `occ` ein.
 Zurückspielen: `occ verein:backup:list` und `occ verein:backup:restore <Name oder Pfad>` oder im Reiter „Verein“ (`BackupController`,
 siehe `BackupAccess`). Wer kein Nextcloud-Administrator ist, stellt Rollen, Rollenzuweisungen und das Änderungsprotokoll nicht mit
 wieder her (`BackupService::ADMIN_ONLY_TABLES`); sonst ließen sich damit Rechte vergeben oder Spuren löschen. Weil eine Sicherung
