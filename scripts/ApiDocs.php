@@ -58,7 +58,8 @@ function generateApiDocs(string $root): string {
         'me' => 'Meine Daten (Selbstauskunft)',
         'auditLog' => 'Änderungsprotokoll',
         'backup' => 'Sicherungen',
-        'mollie' => 'Online-Zahlung (Mollie)',
+        'mollie' => 'Online-Zahlung: Mollie-Zugang',
+        'paymentLink' => 'Online-Zahlung: Zahlungslinks',
         'page' => 'Oberfläche',
     ];
 
