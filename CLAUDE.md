@@ -221,6 +221,11 @@ Runtime dependency: TCPDF (`composer install --no-dev`) is only needed for the P
     otherwise the creating user's - never Nextcloud's bare English fallback. `l10n/` must be deployed and is part of the
     release archive.
 
+22. **Mollie key (`MollieKeyService`)**: one per club, set with `verein.club.manage`, never instance-wide and no fallback to another club's.
+    Kept in `ICredentialsManager`, never in an app table (tables go into backups). Only `keyFor()` returns it: no response, audit entry or
+    log may contain it, so never log an HTTP exception of a Mollie call (its trace holds the header). Deleting a club and every restore
+    forget the keys, since the same club id can then be another club.
+
 ## Working conventions
 - **With every feature/fix/release update `CHANGELOG.md` (new entry at the top, matching the `info.xml` version) and
   `ROADMAP.md`** (move items between done/next), and `docs/ARCHITEKTUR.md` when the data model or rules change, in the same
