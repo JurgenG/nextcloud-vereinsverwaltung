@@ -67,6 +67,20 @@ class ClubServiceRoleMappingTest extends TestCase {
         $service->delete(1);
     }
 
+    public function testAClubWithActivePaymentLinksCannotBeDeleted(): void {
+        $clubs = $this->createMock(ClubMapper::class);
+        $clubs->method('find')->willReturn($this->club(null));
+        $clubs->expects($this->never())->method('delete');
+        $links = $this->createMock(\OCA\Verein\Db\PaymentLinkMapper::class);
+        $links->method('activeFeeIds')->willReturn([5 => true]);
+        $service = new ClubService($clubs, $this->createMock(ClubAccountMapper::class), $this->createMock(MembershipMapper::class),
+            $this->createMock(UserRoleMapper::class), $this->createMock(RoleService::class), new ValidationService(),
+            $this->createMock(RoleMapper::class), $this->createMock(FeeRateMapper::class), paymentLinks: $links);
+
+        $this->expectException(\OCA\Verein\Exception\ValidationException::class);
+        $service->delete(1);
+    }
+
     public function testAnUnchangedMappingIsNotLogged(): void {
         $audit = $this->createMock(AuditLogService::class);
         $audit->expects($this->never())->method('record');

@@ -48,7 +48,8 @@ class ClubService {
         private ?\OCA\Verein\Db\CustomSectionMapper $customSections = null,
         private ?\OCA\Verein\Db\SepaRunMapper $sepaRuns = null,
         private ?\OCA\Verein\Db\MemberPhotoMapper $photos = null,
-        private ?MollieKeyService $mollieKeys = null
+        private ?MollieKeyService $mollieKeys = null,
+        private ?\OCA\Verein\Db\PaymentLinkMapper $paymentLinks = null
     ) {
         $this->l = $l10n ?? new SourceL10n();
     }
@@ -138,6 +139,11 @@ class ClubService {
         if ($this->membershipMapper->countByClub($id) > 0) {
             throw new ValidationException($this->l->t('The club still has members and cannot be deleted'));
         }
+        if (($this->paymentLinks?->activeFeeIds($id) ?? []) !== []) {
+            // without the club nobody would see what is still paid with them
+            throw new ValidationException($this->l->t('There are active payment links. Withdraw them first (“Finances” tab).'));
+        }
+        $this->paymentLinks?->deleteByClub($id);
         // fees of members removed earlier are all that can be left of them
         $this->sepaRuns?->deleteByClub($id);
         $this->fees?->deleteByClub($id);
