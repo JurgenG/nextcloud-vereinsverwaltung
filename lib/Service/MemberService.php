@@ -213,16 +213,6 @@ class MemberService {
 
         $this->logMemberChange($clubId, $member, $before);
 
-        // The person's name/birth date show up in the calendars of every
-        // club they belong to
-        foreach ($this->membershipMapper->findByMember($id) as $other) {
-            if ($other->getClubId() === $clubId) {
-                continue;
-            }
-            $inOther = clone $member;
-            $inOther->setMembership($other);
-        }
-
         return $member;
     }
 
