@@ -152,6 +152,26 @@ class FeeServiceTest extends TestCase {
         $this->service->update(4, 1, 9, 5.0, 'open', '2026-12-01', null, $revision);
     }
 
+    public function testPayingByHandSetsThePaymentDateAndReopeningClearsIt(): void {
+        $this->memberOf(9, 4);
+        $this->fees->method('insert')->willReturnArgument(0);
+        $this->fees->method('update')->willReturnArgument(0);
+        $fee = $this->service->create(4, 9, 5.0, 'open', '2026-12-01');
+        $this->fees->method('findInClub')->willReturn($fee);
+        $this->assertNull($fee->getPaidDate());
+
+        $this->service->update(4, 1, 9, 5.0, 'paid', '2026-12-01');
+        $this->assertStringStartsWith(date('Y-m-d'), (string)$fee->getPaidDate());
+
+        $fee->setPaidDate('2026-01-02 00:00:00');
+        $this->service->update(4, 1, 9, 5.0, 'paid', '2026-12-01', 'Notiz');
+        $this->assertSame('2026-01-02 00:00:00', $fee->getPaidDate(), 'editing a paid fee keeps the date');
+
+        $this->service->update(4, 1, 9, 5.0, 'open', '2026-12-01');
+        $this->assertNull($fee->getPaidDate());
+        $this->assertNotNull($this->service->create(4, 9, 5.0, 'paid', '2026-12-01')->getPaidDate());
+    }
+
     public function testUpdateLocksTheClubBeforeItReadsTheFee(): void {
         $order = [];
         $clubs = $this->createMock(\OCA\Verein\Db\ClubMapper::class);

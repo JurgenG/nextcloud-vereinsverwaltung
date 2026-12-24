@@ -83,6 +83,9 @@ mit; `FeeService::update()` sperrt den Verein, vergleicht und antwortet mit 412,
 (z. B. als bezahlt markiert oder per SEPA exportiert). Sonst würde ein altes Formular ihn wieder auf
 „offen“ setzen und er würde ein zweites Mal eingezogen.
 
+Das Bezahldatum (`paid_date`) setzt jeder Weg, der einen Beitrag auf „bezahlt“ stellt, auch das Formular; verlässt er den
+Status wieder, wird es gelöscht.
+
 ## Mehrere Mitglieder auf einmal ändern
 `POST /members/bulk` (#75, `MemberBulkService`) ändert für eine Liste von Mitgliedern ein eigenes Feld, fügt sie einer
 Gruppe hinzu oder setzt die Beitragskategorie. Vorschau und Ausführung sind derselbe Lauf in einer Transaktion; die
