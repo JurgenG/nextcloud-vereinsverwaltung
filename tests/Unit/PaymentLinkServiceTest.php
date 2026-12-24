@@ -181,6 +181,7 @@ class PaymentLinkServiceTest extends TestCase {
         $this->assertFalse($this->mollie['pl_1']['body']['reusable']);
         $this->assertSame('erika@example.org', $this->mails[0]['to']);
         $this->assertContains(['text' => 'Jetzt online bezahlen', 'url' => 'https://paymentlink.example.org/pl_1'], $this->mails[0]['paragraphs']);
+        $this->assertContains('Falls deine Zahlung nicht klappt, kannst du es mit demselben Link erneut versuchen.', $this->mails[0]['paragraphs']);
         $this->assertSame('active', $this->links[1]->getStatus());
     }
 

@@ -293,7 +293,8 @@ Zahlungslinks per E-Mail, freiwillig je Verein; ohne API-Schlüssel ändert sich
   letzten (`failed_at`) steht im Reiter „Finanzen“ neben dem Link. Mollie führt eine Zahlung nach einem
   Fehlschlag meist als `open` weiter (die Person kann es erneut versuchen) und meldet erst nach Ablauf (im Testmodus
   nach 15 Minuten) `expired`. Das ist nicht davon zu unterscheiden, dass jemand den Link nur geöffnet hat; deshalb steht dort
-  „nicht abgeschlossen“ statt „fehlgeschlagen“.
+  „nicht abgeschlossen“ statt „fehlgeschlagen“. Weil Mollie den Fehlschlag nicht deutlich anzeigt, sagt die E-Mail, dass man es
+  mit demselben Link erneut versuchen kann.
 - Geld für einen nicht mehr passenden Beitrag wird nie still verbucht, sondern im Reiter „Finanzen“ gemeldet.
 - Rückerstattungen und Rückbuchungen erkennt die App nicht; der Beitrag wird dann von Hand wieder geöffnet.
 - Datenschutz: Mollie verarbeitet die Zahlungsdaten der Mitglieder; der Verein nennt das in seiner Datenschutzerklärung. Mollie
