@@ -30,6 +30,9 @@ return [
         ['name' => 'club#createAccount', 'url' => '/clubs/{clubId}/accounts', 'verb' => 'POST'],
         ['name' => 'club#updateAccount', 'url' => '/clubs/{clubId}/accounts/{accountId}', 'verb' => 'PUT'],
         ['name' => 'club#destroyAccount', 'url' => '/clubs/{clubId}/accounts/{accountId}', 'verb' => 'DELETE'],
+        ['name' => 'mollie#show', 'url' => '/clubs/{clubId}/mollie', 'verb' => 'GET'],
+        ['name' => 'mollie#update', 'url' => '/clubs/{clubId}/mollie', 'verb' => 'PUT'],
+        ['name' => 'mollie#destroy', 'url' => '/clubs/{clubId}/mollie', 'verb' => 'DELETE'],
 
         // Self-service: the person linked to the logged-in Nextcloud account
         ['name' => 'me#index', 'url' => '/me', 'verb' => 'GET'],
