@@ -7,27 +7,24 @@ declare(strict_types=1);
 
 namespace OCA\Verein\Service;
 
+use OCA\Verein\Db\PaymentLinkMapper;
 use OCA\Verein\Exception\DependencyMissingException;
 use OCA\Verein\Exception\ValidationException;
 use OCA\Verein\L10n\SourceL10n;
-use OCP\Http\Client\IClientService;
 use OCP\IL10N;
 use OCP\Security\ICredentialsManager;
-use Psr\Log\LoggerInterface;
 
 /**
  * Each club's own Mollie API key. It lives encrypted in Nextcloud's credentials store, not in the app's tables, so it is
  * never part of a backup; only keyFor() returns it, for calls to Mollie - no response or log may contain it.
  */
 class MollieKeyService {
-    private const PROFILE_URL = 'https://api.mollie.com/v2/profiles/me';
-
     private IL10N $l;
 
     public function __construct(
         private ICredentialsManager $credentials,
-        private IClientService $clients,
-        private LoggerInterface $logger,
+        private MollieClient $mollie,
+        private PaymentLinkMapper $links,
         private ?AuditLogService $auditLog = null,
         ?IL10N $l10n = null
     ) {
@@ -60,15 +57,29 @@ class MollieKeyService {
         if (preg_match('/^(test|live)_[A-Za-z0-9]{20,100}$/D', $key) !== 1) {
             throw new ValidationException($this->l->t('This is not a Mollie API key (it starts with test_ or live_)'));
         }
-        $profile = $this->profileName($key);
+        $answer = $this->mollie->request($key, 'GET', '/profiles/me');
+        $profile = $answer['data'];
+        if ($answer['status'] !== 200 || !is_string($profile['id'] ?? null) || !is_string($profile['name'] ?? null)) {
+            throw $this->mollie->unavailable('HTTP ' . $answer['status']);
+        }
+        foreach ($this->links->findByStatusInClub('active', $clubId) as $link) {
+            // with another account's key the payments of these links could no longer be seen
+            if ($link->getProfileId() !== $profile['id'] || $link->getKeyMode() !== substr($key, 0, 4)) {
+                throw $this->linksActive();
+            }
+        }
         $before = $this->mode($this->stored($clubId));
-        $this->credentials->store('', $this->identifier($clubId), ['key' => $key, 'profile' => $profile]);
+        $this->credentials->store('', $this->identifier($clubId), ['key' => $key, 'profile' => $profile['name']]);
         $status = $this->status($clubId);
         $this->auditLog?->record($clubId, 'club', $clubId, 'update', ['mollieKey' => ['old' => $before, 'new' => $status['mode']]]);
         return $status;
     }
 
+    /** @throws ValidationException while payment links are active: their payments could no longer be seen */
     public function remove(int $clubId): void {
+        if ($this->links->findByStatusInClub('active', $clubId) !== []) {
+            throw $this->linksActive();
+        }
         $before = $this->mode($this->stored($clubId));
         if ($this->forget($clubId)) {
             $this->auditLog?->record($clubId, 'club', $clubId, 'update', ['mollieKey' => ['old' => $before, 'new' => null]]);
@@ -80,32 +91,8 @@ class MollieKeyService {
         return $this->credentials->delete('', $this->identifier($clubId)) > 0;
     }
 
-    private function profileName(#[\SensitiveParameter] string $key): string {
-        try {
-            $response = $this->clients->newClient()->get(self::PROFILE_URL, [
-                'headers' => ['Authorization' => 'Bearer ' . $key],
-                'timeout' => 10,
-                'http_errors' => false,
-            ]);
-            $status = $response->getStatusCode();
-            $profile = json_decode((string)$response->getBody(), true);
-        } catch (\Throwable $e) {
-            // only the class: the message and the trace of an HTTP exception can contain the key
-            $this->logger->warning('Mollie could not be reached: ' . get_class($e), ['app' => 'verein']);
-            throw $this->unavailable();
-        }
-        if ($status === 401 || $status === 403) {
-            throw new ValidationException($this->l->t('Mollie does not accept this API key'));
-        }
-        if ($status !== 200 || !is_array($profile) || !is_string($profile['name'] ?? null)) {
-            $this->logger->warning('Unexpected answer from Mollie: HTTP ' . $status, ['app' => 'verein']);
-            throw $this->unavailable();
-        }
-        return $profile['name'];
-    }
-
-    private function unavailable(): DependencyMissingException {
-        return new DependencyMissingException($this->l->t('Mollie could not be reached. The API key was not saved, please try again later.'));
+    private function linksActive(): ValidationException {
+        return new ValidationException($this->l->t('There are active payment links. Withdraw them first (“Finances” tab).'));
     }
 
     /** @return array{key: string, profile: string}|null */

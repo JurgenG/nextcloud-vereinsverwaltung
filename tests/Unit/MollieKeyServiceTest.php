@@ -9,6 +9,9 @@ use OCA\Verein\Exception\DependencyMissingException;
 use OCA\Verein\Exception\ValidationException;
 use OCA\Verein\L10n\SourceL10n;
 use OCA\Verein\Service\AuditLogService;
+use OCA\Verein\Db\PaymentLink;
+use OCA\Verein\Db\PaymentLinkMapper;
+use OCA\Verein\Service\MollieClient;
 use OCA\Verein\Service\MollieKeyService;
 use OCP\Http\Client\IClient;
 use OCP\Http\Client\IClientService;
@@ -32,8 +35,10 @@ class MollieKeyServiceTest extends TestCase {
     private array $requests = [];
     /** @var string[] everything written to the Nextcloud log */
     private array $log = [];
+    /** @var PaymentLink[] */
+    private array $activeLinks = [];
 
-    private function service(int|\Throwable $answer = 200, string $body = '{"resource":"profile","name":"Musterverein"}'): MollieKeyService {
+    private function service(int|\Throwable $answer = 200, string $body = '{"resource":"profile","id":"pfl_1","name":"Musterverein"}'): MollieKeyService {
         $credentials = $this->createMock(ICredentialsManager::class);
         $credentials->method('store')->willReturnCallback(function (string $user, string $id, $value): void {
             $this->assertSame('', $user, 'the key belongs to the club, not to the account that entered it');
@@ -47,8 +52,8 @@ class MollieKeyServiceTest extends TestCase {
         });
 
         $client = $this->createMock(IClient::class);
-        $client->method('get')->willReturnCallback(function (string $url, array $options) use ($answer, $body): IResponse {
-            $this->requests[] = [$url, $options];
+        $client->method('request')->willReturnCallback(function (string $method, string $url, array $options) use ($answer, $body): IResponse {
+            $this->requests[] = [$method . ' ' . $url, $options];
             if ($answer instanceof \Throwable) {
                 throw $answer;
             }
@@ -68,7 +73,10 @@ class MollieKeyServiceTest extends TestCase {
         $logger->method('warning')->willReturnCallback(function ($message, array $context = []): void {
             $this->log[] = $message . print_r($context, true);
         });
-        return new MollieKeyService($credentials, $clients, $logger, $audit, SourceL10n::fromAppLanguage('de'));
+        $links = $this->createMock(PaymentLinkMapper::class);
+        $links->method('findByStatusInClub')->willReturnCallback(fn (string $status, int $clubId) => $status === 'active' ? $this->activeLinks : []);
+        $l10n = SourceL10n::fromAppLanguage('de');
+        return new MollieKeyService($credentials, new MollieClient($clients, $logger, $l10n), $links, $audit, $l10n);
     }
 
     public function testWithoutAKeyNothingIsConfigured(): void {
@@ -85,7 +93,7 @@ class MollieKeyServiceTest extends TestCase {
         $this->assertSame($status, $service->status(1));
         $this->assertSame(self::TEST_KEY, $service->keyFor(1));
         $this->assertNull($service->keyFor(2), 'no club may fall back on another one\'s key');
-        $this->assertSame('https://api.mollie.com/v2/profiles/me', $this->requests[0][0]);
+        $this->assertSame('GET https://api.mollie.com/v2/profiles/me', $this->requests[0][0]);
         $this->assertSame('Bearer ' . self::TEST_KEY, $this->requests[0][1]['headers']['Authorization']);
     }
 
@@ -160,6 +168,40 @@ class MollieKeyServiceTest extends TestCase {
             [1, 'club', 1, 'update', ['mollieKey' => ['old' => 'live', 'new' => null]]],
         ], $this->audit);
         $this->assertNull($service->keyFor(1));
+    }
+
+    private function activeLink(string $mode, string $profileId): void {
+        $link = new PaymentLink();
+        $link->setKeyMode($mode);
+        $link->setProfileId($profileId);
+        $this->activeLinks = [$link];
+    }
+
+    public function testWithActiveLinksTheKeyCanBeRotatedWithinItsProfileOnly(): void {
+        $service = $this->service();
+        $service->save(1, self::TEST_KEY);
+        $this->activeLink('test', 'pfl_1');
+        $service->save(1, self::TEST_KEY . 'new');
+        $this->assertSame(self::TEST_KEY . 'new', $service->keyFor(1));
+
+        foreach ([['live', 'pfl_1'], ['test', 'pfl_other']] as [$mode, $profile]) {
+            $this->activeLink($mode, $profile);
+            try {
+                $service->save(1, self::TEST_KEY);
+                $this->fail('payments of the active link would be missed');
+            } catch (ValidationException $e) {
+                $this->assertStringContainsString('Zahlungslinks', $e->getMessage());
+            }
+        }
+        $this->assertSame(self::TEST_KEY . 'new', $service->keyFor(1));
+    }
+
+    public function testWithActiveLinksTheKeyCannotBeRemoved(): void {
+        $service = $this->service();
+        $service->save(1, self::TEST_KEY);
+        $this->activeLink('test', 'pfl_1');
+        $this->expectException(ValidationException::class);
+        $service->remove(1);
     }
 
     public function testRemovingNothingIsNotLogged(): void {
