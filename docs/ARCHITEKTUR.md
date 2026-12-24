@@ -207,6 +207,7 @@ unter „Meine Daten“ und in dessen Download; der Export durch den Verein enth
 - **Mahnwesen** (`DunningService`, Reiter „Finanzen“, Recht „Finanzen bearbeiten“): Beiträge, die offen oder überfällig und seit
   mindestens N Tagen fällig sind, ergeben ein Schreiben je Person mit allen solchen Beiträgen. Stufe = höchste bisherige Stufe
   der Beiträge + 1: Zahlungserinnerung, 1. Mahnung, 2. und letzte Mahnung; danach wird die Person mit Grund übersprungen.
+  Ein Lauf sperrt zuerst den Verein (wie der Beitragslauf), zwei gleichzeitige Läufe mahnen also niemanden doppelt.
   Übersprungen werden außerdem deaktivierte (keine Zahlungsvorgänge), anonymisierte und verstorbene Personen (deren Beiträge
   auch nicht beim Zahler, z. B. den Eltern; ebenso beim erneuten Drucken der Schreiben) sowie alle, die innerhalb
   des eingestellten Abstands schon ein Schreiben bekommen haben - ein Lauf lässt sich deshalb gefahrlos wiederholen.
