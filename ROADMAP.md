@@ -34,6 +34,30 @@ Stand: Version 1.30.0-beta.1. Die Reihenfolge ist keine Zusage, sondern die aktu
 
 - **Zusammenarbeit mit der App [Vereinsbuchhaltung](https://apps.nextcloud.com/apps/vereinsbuchhaltung)** eines anderen Entwicklers statt einer eigenen Finanzbuchhaltung: Schnittstellen, keine Zusammenlegung der Apps. Die Buchungsübersicht je Einzug ist der erste Schritt; Buchungen direkt zu übergeben bräuchte dort eine öffentliche Schnittstelle.
 
+### Online-Zahlung über Mollie (Entwurf)
+
+Vereine können offene Beiträge zusätzlich zum SEPA-Einzug über einen Zahlungslink von [Mollie](https://docs.mollie.com/reference/create-payment-link) bezahlen lassen. Freiwillig je Verein; ohne API-Schlüssel ändert sich nichts. Noch nicht begonnen und noch nicht abgestimmt.
+
+**Schritt 1: Zahlungslink per E-Mail**
+
+- API-Schlüssel je Verein in den Vereinseinstellungen: verschlüsselt gespeichert, nie wieder angezeigt, nicht in Sicherungen, API-Antworten oder Protokoll. Nach einer Wiederherstellung muss er neu eingegeben werden.
+- „Zahlungslink senden“ für offene und überfällige Beiträge, mit Vorschau: ein Link je Beitrag, nur einmal bezahlbar, Versand über den Nextcloud-Mailserver. Wer keine E-Mail-Adresse hat, wird genannt.
+- Ein Hintergrundjob fragt bei Mollie nach und setzt bezahlte Beiträge auf „bezahlt“, mit Eintrag im Protokoll. Kein Webhook: Die App braucht keine öffentlich erreichbare Adresse, dafür erscheinen Zahlungen verzögert.
+- Kein Beitrag wird doppelt kassiert: Der SEPA-Export überspringt Beiträge mit aktivem Link und nennt den Grund. Wird ein Beitrag storniert, gelöscht, von Hand als bezahlt markiert oder im Betrag geändert, wird der Link bei Mollie archiviert. Geht trotzdem Geld ein, wird das gemeldet und nicht stillschweigend verbucht.
+- An Mollie gehen nur Betrag, Verein und ein Verwendungszweck ohne Namen des Mitglieds. Die Dokumentation weist auf die Datenschutzerklärung des Vereins und auf Mollies Gebühren je Zahlung hin.
+
+**Schritt 2: „Jetzt bezahlen“ unter „Meine Daten“**
+
+- Nur für die eigenen offenen Beiträge, mit demselben Link wie in der E-Mail. Stammdaten und Bankverbindung bleiben dort schreibgeschützt.
+
+**Nicht geplant:** wiederkehrender Einzug über Mollie (dafür gibt es den SEPA-Export), Rückerstattungen aus der App (Rückerstattung im Mollie-Konto, Beitrag von Hand wieder öffnen) und weitere Zahlungsanbieter.
+
+**Vorher zu klären**
+
+- Zustimmung im Projekt: Es wäre der erste externe Zahlungsdienst der App.
+- Mit einem Mollie-Testschlüssel prüfen, was die Dokumentation offenlässt: was beim Archivieren mit einer bereits begonnenen Zahlung geschieht und woran ein bezahlter Link sicher zu erkennen ist.
+- Welches Recht nötig ist, um den Schlüssel zu hinterlegen und Links zu versenden.
+
 ## Bekannte Einschränkungen
 
 - Die SEPA-Datei wird gegen das offizielle ISO-20022-Schema geprüft, aber noch nicht mit der Software einer Bank; vor dem ersten Einzug bitte mit dem Prüfwerkzeug der eigenen Bank kontrollieren.
