@@ -20,6 +20,9 @@ Alle wichtigen Änderungen dieser App. Das Format folgt [Keep a Changelog](https
 ### 🔒 Sicherheit
 - **Gelöschte Konten hinterlassen keine Rechte:** Wird ein Nextcloud-Konto gelöscht, entfernt die App seine Rollen und die Verknüpfung mit dem Mitglied. Bisher bekam ein neues Konto mit demselben Benutzernamen die Rechte und „Meine Daten“ der früheren Person. Das Mitglied selbst bleibt erhalten.
 
+### 🔄 Geändert
+- Fehlermeldungen beim Speichern eines Mitglieds und im Dashboard erscheinen als Nextcloud-Hinweis und bleiben stehen, statt nach 5 Sekunden zu verschwinden.
+
 ---
 
 ## [1.30.0-beta.1] - 2026-12-24

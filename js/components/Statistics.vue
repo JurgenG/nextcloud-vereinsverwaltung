@@ -10,14 +10,7 @@
       <p class="section-subtitle">{{ t('verein', 'Overview and statistics of the club') }}</p>
     </header>
 
-    <!-- Alert für Fehler -->
-    <Alert
-      ref="alertRef"
-      type="error"
-      :title="t('verein', 'Error while loading')"
-      :message="errorMessage"
-      :errors="errorList"
-    />
+    <NcNoteCard v-if="errorMessage" type="error" :heading="t('verein', 'Error loading the statistics')" :text="errorMessage" />
 
     <!-- Loading State -->
     <div v-if="loading" class="loading-state">
@@ -166,7 +159,7 @@ import {
   Colors,
 } from 'chart.js'
 import api from '../api'
-import Alert from './Alert.vue'
+import NcNoteCard from '@nextcloud/vue/components/NcNoteCard'
 import AssociationReport from './AssociationReport.vue'
 import { t, n } from '@nextcloud/l10n'
 import { formatMoney, formatDate } from '../format'
@@ -225,8 +218,6 @@ const canSeeFinance = can('verein.finance.read')
 
 const loading = ref(true)
 const errorMessage = ref('')
-const errorList = ref<string[]>([])
-const alertRef = ref<InstanceType<typeof Alert> | null>(null)
 
 const statistics = reactive<Statistics>({
   memberCount: 0,
@@ -338,7 +329,6 @@ const loadStatistics = async () => {
   try {
     loading.value = true
     errorMessage.value = ''
-    errorList.value = []
 
     // Lade Mitglieder-Statistiken
     const memberStatsResponse = await api.getMemberStatistics()
@@ -382,8 +372,7 @@ const loadStatistics = async () => {
     loading.value = false
   } catch (error) {
     loading.value = false
-    errorMessage.value = t('verein', 'Error loading the statistics')
-    errorList.value = [extractErrorMessage(error, t('verein', 'Unknown error'))]
+    errorMessage.value = extractErrorMessage(error, t('verein', 'Unknown error'))
     console.error('Statistics Error:', error)
   }
 }
