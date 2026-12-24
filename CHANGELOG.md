@@ -14,6 +14,7 @@ Alle wichtigen Änderungen dieser App. Das Format folgt [Keep a Changelog](https
 - **Übernommene Personen stehen im Protokoll:** Wurde eine Person aus einem anderen Verein hinzugefügt, fehlte der Eintrag, wer das getan hat.
 - **„Bezahlt am“ auch bei Zahlungen von Hand:** Wird ein Beitrag im Formular auf „bezahlt“ gestellt, steht jetzt das Datum dabei; wird er wieder geöffnet, verschwindet es.
 - **Große Sicherungen hochladen:** Eine Sicherung mit einigen hundert Mitgliederfotos war größer als die erlaubten 20 MB und ließ sich nicht wieder hochladen. Jetzt sind 100 MB möglich; bei noch größeren Dateien nennt die Meldung den `occ`-Befehl.
+- **Beiträge im Einzug fehlen nicht mehr in der Statistik:** Nach einem SEPA-Export standen sie weder unter offen noch bezahlt oder überfällig. Jetzt gibt es dafür eine eigene Kachel und einen eigenen Balken.
 
 ### 🔒 Sicherheit
 - **Gelöschte Konten hinterlassen keine Rechte:** Wird ein Nextcloud-Konto gelöscht, entfernt die App seine Rollen und die Verknüpfung mit dem Mitglied. Bisher bekam ein neues Konto mit demselben Benutzernamen die Rechte und „Meine Daten“ der früheren Person. Das Mitglied selbst bleibt erhalten.
