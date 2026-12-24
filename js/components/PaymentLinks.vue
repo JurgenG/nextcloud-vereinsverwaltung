@@ -155,6 +155,7 @@ export default {
 
 <style scoped>
 .payment-links {
+  grid-column: 1 / -1; /* wide table */
   background: var(--color-main-background);
   border: 1px solid var(--color-border);
   border-radius: 12px;
