@@ -67,7 +67,7 @@ class FeeService {
         $fee->setClubId($clubId);
         $fee->setMemberId($memberId);
         $fee->setAmount($amount);
-        $fee->setStatus($status);
+        $this->applyStatus($fee, $status);
         $fee->setDueDate($dueDate);
         $fee->setDescription($description);
         $fee->setCreatedAt(date('Y-m-d H:i:s'));
@@ -117,7 +117,7 @@ class FeeService {
 
         $fee->setMemberId($memberId);
         $fee->setAmount($amount);
-        $fee->setStatus($status);
+        $this->applyStatus($fee, $status);
         $fee->setDueDate($dueDate);
         $fee->setDescription($description);
         $fee->setUpdatedAt(date('Y-m-d H:i:s'));
@@ -129,6 +129,16 @@ class FeeService {
             }
         }
         return $fee;
+    }
+
+    /** The payment date belongs to the status "paid", as in FeeMapper::markPaidInClub(). */
+    private function applyStatus(Fee $fee, string $status): void {
+        if ($status !== 'paid') {
+            $fee->setPaidDate(null);
+        } elseif ($fee->getPaidDate() === null) {
+            $fee->setPaidDate(date('Y-m-d H:i:s'));
+        }
+        $fee->setStatus($status);
     }
 
     public function delete(int $clubId, int $id): Fee {
