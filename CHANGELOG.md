@@ -37,6 +37,9 @@ Alle wichtigen Änderungen dieser App. Das Format folgt [Keep a Changelog](https
 - **„Bezahlt am“ zeigt den richtigen Tag:** Zahlungen kurz nach Mitternacht standen mit dem Vortag in der Liste (gespeichert wurde die UTC-Zeit).
 - **Alter und Mitgliedsjahre kurz nach Mitternacht:** Am Geburtstag stand in den ersten ein bis zwei Stunden noch das alte Alter in der Mitgliederliste.
 
+### 🐛 Behoben
+- **Ein Zahlungslink hält die anderen nicht mehr auf:** Gab Mollie zu einem Link dauerhaft keine brauchbare Antwort, prüfte der Hintergrundjob immer wieder nur diesen, und Zahlungen aller Vereine blieben unverbucht.
+
 ### 🔒 Sicherheit
 - **Mitglied mit verknüpftem Konto entfernen nur mit „Rollen verwalten“:** Wer nur Mitglieder verwalten darf, konnte ein Mitglied mit verknüpftem Nextcloud-Konto aus dem Verein entfernen und ihm so die Rechte aus seiner Mitgliedschaft nehmen, obwohl Austrittsdatum und Deaktivieren dafür schon „Rollen verwalten“ verlangen. Entfernen verlangt jetzt dasselbe Recht.
 - **Gelöschte Konten hinterlassen keine Rechte:** Wird ein Nextcloud-Konto gelöscht, entfernt die App seine Rollen und die Verknüpfung mit dem Mitglied. Bisher bekam ein neues Konto mit demselben Benutzernamen die Rechte und „Meine Daten“ der früheren Person. Das Mitglied selbst bleibt erhalten.

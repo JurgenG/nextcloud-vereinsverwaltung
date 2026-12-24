@@ -206,7 +206,9 @@ class PaymentLinkService {
                     $this->check($link, $key);
                 }
             } catch (DependencyMissingException) {
-                return; // logged by the client; the next run tries again
+                // logged by the client; the next run tries again, starting with the others: it may be only this link
+                $this->touch($link);
+                return;
             } catch (\Throwable $e) {
                 $this->logger->warning('Payment link {id} could not be checked: {error}', ['app' => 'verein', 'id' => $link->getId(), 'error' => get_class($e)]);
             }

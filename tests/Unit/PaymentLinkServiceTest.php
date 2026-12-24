@@ -324,6 +324,18 @@ class PaymentLinkServiceTest extends TestCase {
         $this->assertSame('paid', $this->links[1]->getStatus());
     }
 
+    /** The job starts with the link not checked for the longest time: one Mollie cannot answer for must not stay first. */
+    public function testALinkWithoutAUsableAnswerMovesToTheEndOfTheQueue(): void {
+        $this->service->send(self::CLUB, [10]);
+        $this->links[1]->setCheckedAt('2026-01-01 00:00:00');
+        $this->during = fn () => throw new DependencyMissingException('HTTP 410');
+
+        $this->service->reconcile();
+
+        $this->assertGreaterThan('2026-01-01 00:00:00', $this->links[1]->getCheckedAt());
+        $this->assertSame('active', $this->links[1]->getStatus());
+    }
+
     /** @dataProvider unpaid */
     public function testAnythingButPaidLeavesTheFeeOpen(string $status): void {
         $this->service->send(self::CLUB, [10]);
