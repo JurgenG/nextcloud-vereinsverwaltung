@@ -45,6 +45,10 @@ Drei Quellen, die sich addieren:
    künftiges Datum wirkt erst dann) oder sofort bei Tod bzw. Austritt mit unbekanntem Datum.
    Ohne eingerichtete Zuordnung passiert nichts.
 
+Wird ein Nextcloud-Konto gelöscht, entfernt `Listener\UserDeletedListener` seine Rollenzuweisungen und die Verknüpfung mit der
+Person (`RoleService::forgetUser()`); der Mitgliedsdatensatz bleibt. Sonst bekäme ein später neu angelegtes Konto mit
+demselben Benutzernamen die Rechte und „Meine Daten“ der früheren Person.
+
 Damit sich niemand selbst befördert, dürfen **Funktion und Konto-Verknüpfung nur ändern, wer „Rollen verwalten“
 darf**. Vereine anlegen/löschen und Rollendefinitionen ändern dürfen nur Nextcloud-Administratoren.
 
