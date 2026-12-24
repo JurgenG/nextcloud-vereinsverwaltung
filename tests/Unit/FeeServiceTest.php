@@ -135,6 +135,43 @@ class FeeServiceTest extends TestCase {
         $this->service->update(4, 1, 77, 5.0, 'open', '2026-12-01');
     }
 
+    /** Otherwise a form opened before the payment would reopen the fee and it would be collected again. */
+    public function testAnOutdatedFormCannotReopenAPaidFee(): void {
+        $fee = new Fee();
+        $fee->setClubId(4);
+        $fee->setMemberId(9);
+        $fee->setStatus('open');
+        $revision = $fee->revision();
+        $this->fees->method('findInClub')->willReturn($fee);
+        $this->fees->expects($this->once())->method('update')->willReturnArgument(0);
+
+        $this->service->update(4, 1, 9, 5.0, 'open', '2026-12-01', 'Tippfehler', $revision);
+        $fee->setStatus('paid');
+
+        $this->expectException(\OCA\Verein\Exception\ConflictException::class);
+        $this->service->update(4, 1, 9, 5.0, 'open', '2026-12-01', null, $revision);
+    }
+
+    public function testUpdateLocksTheClubBeforeItReadsTheFee(): void {
+        $order = [];
+        $clubs = $this->createMock(\OCA\Verein\Db\ClubMapper::class);
+        $clubs->method('lockForUpdate')->willReturnCallback(function () use (&$order): void {
+            $order[] = 'lock';
+        });
+        $fee = new Fee();
+        $this->fees->method('findInClub')->willReturnCallback(function () use (&$order, $fee): Fee {
+            $order[] = 'read';
+            return $fee;
+        });
+        $this->fees->method('update')->willReturnArgument(0);
+        $db = $this->createMock(\OCP\IDBConnection::class);
+        $db->expects($this->once())->method('commit');
+
+        (new FeeService($this->fees, $this->memberships, db: $db, clubs: $clubs))->update(4, 1, 0, 5.0, 'open', '2026-12-01');
+
+        $this->assertSame(['lock', 'read'], $order);
+    }
+
     // --- after a SEPA export / due date passed
 
     public function testMarkPaidAsksTheMapperForThatClubAndTheGivenFees(): void {

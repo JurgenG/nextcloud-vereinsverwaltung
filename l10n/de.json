@@ -1277,7 +1277,8 @@
         "Your account has no role in Vereinsbuchhaltung. Ask the administrator there to give it the bookkeeper role.": "Dein Konto hat keine Rolle in der Vereinsbuchhaltung. Bitte die Administration dort, ihm die Rolle Buchhalter zu geben.",
         "Your account needs the bookkeeper role in Vereinsbuchhaltung.": "Dein Konto braucht die Rolle Buchhalter in der Vereinsbuchhaltung.",
         "{fee}, direct debit of {date}": "{fee}, Lastschrift vom {date}",
-        "– choose later –": "– später wählen –"
+        "– choose later –": "– später wählen –",
+        "The fee was changed in the meantime. Please check it and try again.": "Der Beitrag wurde inzwischen geändert. Bitte prüfen und erneut versuchen."
     },
     "pluralForm": "nplurals=2; plural=(n != 1);"
 }

@@ -107,7 +107,9 @@ class Application extends App implements IBootstrap {
                 $container->query(MembershipMapper::class),
                 $container->query(AuditLogService::class),
                 $container->query(Clock::class),
-                $container->query(IL10N::class)
+                $container->query(IL10N::class),
+                $container->query(\OCP\IDBConnection::class),
+                $container->query(ClubMapper::class)
             );
         });
 

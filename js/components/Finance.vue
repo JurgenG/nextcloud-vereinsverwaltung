@@ -277,6 +277,11 @@ export default {
       } catch (error) {
         console.error('Error updating fee:', error)
         showError(extractErrorMessage(error, t('verein', 'Error updating the fee')))
+        if (error.response?.status === 412) {
+          // changed in the meantime: show what it is now
+          editingId.value = null
+          await fetchFees()
+        }
       } finally {
         loading.value = false
       }
