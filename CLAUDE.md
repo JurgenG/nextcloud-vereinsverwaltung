@@ -223,7 +223,8 @@ Runtime dependency: TCPDF (`composer install --no-dev`) is only needed for the P
 
 22. **Mollie key (`MollieKeyService`)**: one per club, set with `verein.club.manage`, never instance-wide and no fallback to another club's.
     Kept in `ICredentialsManager`, never in an app table (tables go into backups). Only `keyFor()` returns it: no response, audit entry or
-    log may contain it, so never log an HTTP exception of a Mollie call (its trace holds the header). Deleting a club and every restore
+    log may contain it, so never log an HTTP exception of a Mollie call (its trace holds the header) or a whole
+    request or answer: `MollieClient` logs method, path, status, duration and Mollie's error reason. Deleting a club and every restore
     forget the keys, since the same club id can then be another club.
 23. **Payment links (`PaymentLinkService`, `verein_payment_links`)**: an `active` link blocks its fee for the SEPA export. A link is only
     `closed` once archived at Mollie AND no payment is in progress. `PaymentLinkJob` compares links with their fees, so code that changes

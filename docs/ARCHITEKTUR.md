@@ -263,7 +263,11 @@ Zahlungslinks per E-Mail, freiwillig je Verein; ohne API-Schlüssel ändert sich
 - Gespeichert wird nur, was Mollie annimmt: `MollieKeyService` fragt `GET /v2/profiles/me` und zeigt danach den Namen des
   Mollie-Profils und ob es ein Test- oder Live-Schlüssel ist. Ist Mollie nicht erreichbar, bleibt der alte Schlüssel.
 - Er liegt verschlüsselt in Nextclouds `ICredentialsManager`, nicht in den Tabellen der App, und damit nicht in Sicherungen.
-  Keine Antwort enthält ihn; das Protokoll nennt nur `test` oder `live`, das Nextcloud-Log keine Anfragedaten.
+  Keine Antwort enthält ihn; das Protokoll nennt nur `test` oder `live`, das Nextcloud-Log nie.
+- **Fehlersuche:** `MollieClient` schreibt jeden Aufruf ins Nextcloud-Log: Methode, Pfad, Status und Dauer, bei einer Ablehnung
+  auch Mollies Begründung (`title`, `field`, `detail`), nie den Schlüssel oder ganze Inhalte. Erfolgreiche Aufrufe haben die
+  Stufe „info“ (in Nextcloud normalerweise ausgeblendet), alles andere „warning“. Wie lange das Log aufbewahrt wird, legt die
+  Nextcloud-Administration fest.
 - Beim Löschen des Vereins und bei jeder Wiederherstellung wird er entfernt: Danach kann dieselbe Vereins-ID ein anderer
   Verein sein, dessen Zahlungen sonst auf dem falschen Konto landen würden.
 - Solange Links aktiv sind, lässt sich der Schlüssel nicht entfernen und nur durch einen desselben Mollie-Profils (und
