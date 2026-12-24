@@ -33,6 +33,11 @@ return [
         ['name' => 'mollie#show', 'url' => '/clubs/{clubId}/mollie', 'verb' => 'GET'],
         ['name' => 'mollie#update', 'url' => '/clubs/{clubId}/mollie', 'verb' => 'PUT'],
         ['name' => 'mollie#destroy', 'url' => '/clubs/{clubId}/mollie', 'verb' => 'DELETE'],
+        ['name' => 'paymentLink#index', 'url' => '/payment-links', 'verb' => 'GET'],
+        ['name' => 'paymentLink#send', 'url' => '/payment-links', 'verb' => 'POST'],
+        ['name' => 'paymentLink#check', 'url' => '/payment-links/check', 'verb' => 'POST'],
+        ['name' => 'paymentLink#withdraw', 'url' => '/payment-links/{id}', 'verb' => 'DELETE'],
+        ['name' => 'paymentLink#resolve', 'url' => '/payment-links/{id}/resolve', 'verb' => 'POST'],
 
         // Self-service: the person linked to the logged-in Nextcloud account
         ['name' => 'me#index', 'url' => '/me', 'verb' => 'GET'],
