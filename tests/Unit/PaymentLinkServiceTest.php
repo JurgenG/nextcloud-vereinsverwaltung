@@ -262,6 +262,21 @@ class PaymentLinkServiceTest extends TestCase {
         return [['failed', 'failedAt'], ['canceled', 'canceledAt'], ['expired', 'expiredAt']];
     }
 
+    public function testAJustFailedPaymentKeepsAWithdrawnLinkWatched(): void {
+        $this->service->send(self::CLUB, [10]);
+        $this->mollie['pl_1']['payments'] = [['id' => 'tr_1', 'status' => 'failed', 'createdAt' => gmdate('c', time() - 600)]];
+        try {
+            $this->service->withdraw(self::CLUB, 1);
+            $this->fail('closed although the payment may be tried again');
+        } catch (ValidationException) {
+        }
+        $this->assertSame('active', $this->links[1]->getStatus());
+
+        $this->mollie['pl_1']['payments'][0]['createdAt'] = gmdate('c', time() - 7200);
+        $this->service->reconcile(self::CLUB);
+        $this->assertSame('closed', $this->links[1]->getStatus(), 'does not block the fee forever');
+    }
+
     public function testAPaymentInProgressIsNoFailedAttempt(): void {
         $this->service->send(self::CLUB, [10]);
         $this->pay('pl_1', 'open');
