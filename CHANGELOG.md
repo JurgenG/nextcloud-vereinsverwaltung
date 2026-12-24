@@ -4,6 +4,10 @@ Alle wichtigen Änderungen dieser App. Das Format folgt [Keep a Changelog](https
 
 ---
 
+## [1.30.0-beta.2] - 2026-12-24
+
+---
+
 ## [1.30.0-beta.1] - 2026-12-24
 
 ### ✨ Neu
