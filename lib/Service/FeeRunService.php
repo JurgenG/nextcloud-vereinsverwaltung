@@ -72,10 +72,11 @@ class FeeRunService {
     /**
      * What a run would do, without writing anything.
      *
+     * @param int|null $onlyMemberId just this member
      * @return array{year: int, dueDate: string, description: string, prorata: bool, included: array, skipped: array, total: float}
      * @throws ValidationException
      */
-    public function plan(int $clubId, int $year, string $dueDate, ?string $description = null, bool $prorata = false, ?int $month = null, ?array $intervals = null): array {
+    public function plan(int $clubId, int $year, string $dueDate, ?string $description = null, bool $prorata = false, ?int $month = null, ?array $intervals = null, ?int $onlyMemberId = null): array {
         $this->clubs->find($clubId);
         if ($year < 2000 || $year > 2100) {
             throw new ValidationException($this->l->t('Year is invalid'));
@@ -129,6 +130,9 @@ class FeeRunService {
         [$linkedGroups, $groupStays] = $this->groupFeeSetup($clubId, $ratesById);
 
         $members = $this->members->findByClub($clubId);
+        if ($onlyMemberId !== null) {
+            $members = array_values(array_filter($members, fn ($m) => $m->getId() === $onlyMemberId));
+        }
         usort($members, fn ($a, $b) => strcasecmp($a->getName() . $a->getFirstName(), $b->getName() . $b->getFirstName()));
 
         $included = [];
@@ -286,20 +290,8 @@ class FeeRunService {
             // SQLite) until commit, and the plan is made only after that, so a second run sees the first one's fees.
             $this->clubs->lockForUpdate($clubId);
             $plan = $this->plan($clubId, $year, $dueDate, $description, $prorata, $month, $intervals);
-            $now = date('Y-m-d H:i:s');
             foreach ($plan['included'] as $entry) {
-                $fee = new Fee();
-                $fee->setClubId($clubId);
-                $fee->setMemberId($entry['memberId']);
-                $fee->setAmount($entry['amount']);
-                $fee->setStatus('open');
-                $fee->setDueDate($dueDate . ' 00:00:00');
-                $fee->setDescription($entry['description']);
-                $fee->setPeriod($entry['period']);
-                $fee->setGroupId($entry['groupId'] ?? null);
-                $fee->setCreatedAt($now);
-                $fee->setUpdatedAt($now);
-                $this->fees->insert($fee);
+                $this->insertFee($clubId, $entry, $dueDate);
             }
             $this->db->commit();
         } catch (\Throwable $e) {
@@ -317,6 +309,99 @@ class FeeRunService {
             'prorata' => $prorata,
         ]);
         return $plan;
+    }
+
+    private function insertFee(int $clubId, array $entry, string $dueDate): Fee {
+        $now = date('Y-m-d H:i:s');
+        $fee = new Fee();
+        $fee->setClubId($clubId);
+        $fee->setMemberId($entry['memberId']);
+        $fee->setAmount($entry['amount']);
+        $fee->setStatus('open');
+        $fee->setDueDate($dueDate . ' 00:00:00');
+        $fee->setDescription($entry['description']);
+        $fee->setPeriod($entry['period']);
+        $fee->setGroupId($entry['groupId'] ?? null);
+        $fee->setCreatedAt($now);
+        $fee->setUpdatedAt($now);
+        return $this->fees->insert($fee);
+    }
+
+    /**
+     * The fee a member can create by renewing: the current period's if it has none yet, otherwise the next one's (early).
+     *
+     * @return array{period: string, amount: float, dueDate: string, description: string, early: bool}|null null = nothing to renew
+     */
+    public function renewal(int $clubId, int $memberId): ?array {
+        $ratesById = [];
+        $default = null;
+        foreach ($this->rates->findByClub($clubId) as $rate) {
+            $ratesById[$rate->getId()] = $rate;
+            $default = $rate->getIsDefault() ? $rate : $default;
+        }
+        $member = null;
+        foreach ($this->members->findByClub($clubId) as $candidate) {
+            $member = $candidate->getId() === $memberId ? $candidate : $member;
+        }
+        $rate = $this->rateFor($member?->getMembership()?->getFeeRateId(), $ratesById, $default);
+        $today = Clock::todayOf($this->clock);
+        $join = (string)$member?->getJoinDate();
+        if ($member === null || $rate === null || $join > $today) {
+            return null;
+        }
+        [$year, $month] = array_map('intval', explode('-', $today));
+        $period = FeePeriod::of($rate->getBillingInterval(), $year, $month);
+        $current = $this->renewalFee($clubId, $memberId, $year, $period, (new \DateTimeImmutable($today))->modify('+14 days')->format('Y-m-d'));
+        if ($current !== null) {
+            // joined during the period: whether it is billed pro rata is decided in the fee run
+            return $join > sprintf('%d-%02d-01', $year, $period['firstMonth']) ? null : $current + ['early' => false];
+        }
+        $month = $period['lastMonth'] % 12 + 1;
+        $year += $month === 1 ? 1 : 0;
+        $next = $this->renewalFee($clubId, $memberId, $year, FeePeriod::of($rate->getBillingInterval(), $year, $month), sprintf('%d-%02d-01', $year, $month));
+        return $next === null ? null : $next + ['early' => true];
+    }
+
+    /** @return array{period: string, amount: float, dueDate: string, description: string}|null null = the fee run would not create it */
+    private function renewalFee(int $clubId, int $memberId, int $year, array $period, string $dueDate): ?array {
+        // a fee entered by hand has no period: count it for the period it is due in, or the member would pay twice
+        [$from, $to] = [sprintf('%d-%02d-01', $year, $period['firstMonth']), sprintf('%d-%02d-31', $year, $period['lastMonth'])];
+        foreach ($this->fees->findByClub($clubId) as $fee) {
+            $due = substr((string)$fee->getDueDate(), 0, 10);
+            if ($fee->getMemberId() === $memberId && $fee->getPeriod() === null && $fee->getStatus() !== 'cancelled' && $due >= $from && $due <= $to) {
+                return null;
+            }
+        }
+        foreach ($this->plan($clubId, $year, $dueDate, month: $period['firstMonth'], onlyMemberId: $memberId)['included'] as $entry) {
+            if ($entry['period'] === $period['key'] && !isset($entry['groupId'])) {
+                return ['period' => $entry['period'], 'amount' => $entry['amount'], 'dueDate' => $dueDate, 'description' => $entry['description']];
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Creates the fee renewal() offers, under the lock of the fee run, so neither a double click nor a run at the same
+     * moment bills the period twice.
+     *
+     * @throws ValidationException if period or amount are no longer what the member was shown
+     */
+    public function renew(int $clubId, int $memberId, string $period, float $amount): Fee {
+        $this->db->beginTransaction();
+        try {
+            $this->clubs->lockForUpdate($clubId);
+            $renewal = $this->renewal($clubId, $memberId);
+            if ($renewal === null || $renewal['period'] !== $period || abs($renewal['amount'] - $amount) >= 0.005) {
+                throw new ValidationException($this->l->t('The fee was changed in the meantime. Please check it and try again.'));
+            }
+            $fee = $this->insertFee($clubId, ['memberId' => $memberId] + $renewal, $renewal['dueDate']);
+            $this->db->commit();
+        } catch (\Throwable $e) {
+            $this->db->rollBack();
+            throw $e;
+        }
+        $this->auditLog?->record($clubId, 'fee', $fee->getId(), 'renew', ['memberId' => $memberId, 'period' => $period, 'amount' => $renewal['amount']]);
+        return $fee;
     }
 
     /**

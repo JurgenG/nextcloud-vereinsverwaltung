@@ -1044,4 +1044,110 @@ class FeeRunServiceTest extends TestCase {
 
         $this->assertSame(['begin', 'lock'], array_slice($order, 0, 2), 'the lock comes before the fees already billed are read');
     }
+
+    /** The service with a fixed local day. */
+    private function on(string $today): FeeRunService {
+        $clock = $this->createMock(\OCA\Verein\Service\Clock::class);
+        $clock->method('today')->willReturn($today);
+        $this->fees->method('insert')->willReturnCallback(function (Fee $f): Fee {
+            $f->setId(count($this->existingFees) + 1);
+            return $this->existingFees[] = $f;
+        });
+        return new FeeRunService($this->rates, $this->members, $this->fees, $this->clubs, $this->db, l10n: SourceL10n::fromAppLanguage('de'), clock: $clock);
+    }
+
+    public function testRenewalOffersTheCurrentPeriodWhileItHasNoFee(): void {
+        $this->rate(1, 'Erwachsene', 60.0, true);
+        $this->member(1, 'Erika', 'Mustermann');
+        $renewal = $this->on('2026-12-25')->renewal(self::CLUB, 1);
+        $this->assertSame(['2026', 60.0, '2027-01-08', false], [$renewal['period'], $renewal['amount'], $renewal['dueDate'], $renewal['early']]);
+    }
+
+    public function testRenewalIsEarlyOnceTheCurrentPeriodIsBilled(): void {
+        $this->rate(1, 'Erwachsene', 60.0, true);
+        $this->member(1, 'Erika', 'Mustermann');
+        $this->existingFee(1, '2026', 'paid');
+        $renewal = $this->on('2026-12-25')->renewal(self::CLUB, 1);
+        $this->assertSame(['2027', '2027-01-01', true], [$renewal['period'], $renewal['dueDate'], $renewal['early']]);
+    }
+
+    public function testRenewalGoesAtMostOnePeriodAhead(): void {
+        $this->rate(1, 'Erwachsene', 60.0, true);
+        $this->member(1, 'Erika', 'Mustermann');
+        $this->existingFee(1, '2026', 'paid');
+        $this->existingFee(1, '2027', 'paid');
+        $this->assertNull($this->on('2026-12-25')->renewal(self::CLUB, 1));
+    }
+
+    public function testRenewalFollowsThePaymentInterval(): void {
+        $this->rate(1, 'Quartal', 15.0, true);
+        $this->rateList[0]->setBillingInterval('quarterly');
+        $this->member(1, 'Erika', 'Mustermann');
+        $this->existingFee(1, '2026-Q2', 'paid');
+        $renewal = $this->on('2026-05-10')->renewal(self::CLUB, 1);
+        $this->assertSame(['2026-Q3', '2026-07-01', true], [$renewal['period'], $renewal['dueDate'], $renewal['early']]);
+    }
+
+    /** A fee entered by hand has no period; the member must not pay the same year twice because of that. */
+    public function testRenewalCountsAFeeEnteredByHandAsThePeriodItIsDueIn(): void {
+        $this->rate(1, 'Erwachsene', 60.0, true);
+        $this->member(1, 'Erika', 'Mustermann');
+        $manual = function (string $due, string $status): void {
+            $f = new Fee();
+            $f->setMemberId(1);
+            $f->setDueDate($due . ' 00:00:00');
+            $f->setStatus($status);
+            $this->existingFees[] = $f;
+        };
+        $service = $this->on('2026-12-25');
+        $manual('2026-03-31', 'cancelled');
+        $this->assertSame('2026', $service->renewal(self::CLUB, 1)['period']);
+        $manual('2026-03-31', 'paid');
+        $this->assertSame('2027', $service->renewal(self::CLUB, 1)['period']);
+        $manual('2027-01-31', 'paid');
+        $this->assertNull($service->renewal(self::CLUB, 1));
+    }
+
+    /** @dataProvider noRenewal */
+    public function testNoRenewalFor(callable $setUp): void {
+        $this->rate(1, 'Erwachsene', 60.0, true);
+        $setUp->call($this);
+        $this->assertNull($this->on('2026-12-25')->renewal(self::CLUB, 1));
+    }
+
+    public static function noRenewal(): array {
+        return [
+            'joined this year, not billed yet: pro rata is up to the fee run' => [function () { $this->member(1, 'E', 'M', join: '2026-06-01'); }],
+            'joins later' => [function () { $this->member(1, 'E', 'M', join: '2027-02-01'); }],
+            'has left' => [function () { $this->member(1, 'E', 'M', leave: '2026-06-30'); }],
+            'leaves at the end of the year' => [function () { $this->member(1, 'E', 'M', leave: '2026-12-31'); $this->existingFee(1, '2026', 'paid'); }],
+            'honorary member' => [function () { $this->member(1, 'E', 'M'); $this->memberList[0]->getMembership()->setHonoraryMember(true); }],
+            'someone else' => [function () { $this->member(2, 'E', 'M'); }],
+        ];
+    }
+
+    public function testRenewingCreatesTheFeeOnceAndTheFeeRunSkipsIt(): void {
+        $this->rate(1, 'Erwachsene', 60.0, true);
+        $this->member(1, 'Erika', 'Mustermann');
+        $this->existingFee(1, '2026', 'paid');
+        $service = $this->on('2026-12-25');
+        $this->clubs->expects($this->atLeastOnce())->method('lockForUpdate')->with(self::CLUB);
+
+        $fee = $service->renew(self::CLUB, 1, '2027', 60.0);
+        $this->assertSame([1, 60.0, 'open', '2027-01-01 00:00:00', '2027'], [$fee->getMemberId(), $fee->getAmount(), $fee->getStatus(), $fee->getDueDate(), $fee->getPeriod()]);
+        $this->assertSame([], $service->plan(self::CLUB, 2027, '2027-03-31')['included']);
+
+        // a double click
+        $this->expectException(ValidationException::class);
+        $service->renew(self::CLUB, 1, '2027', 60.0);
+    }
+
+    public function testRenewingRefusesAnAmountTheMemberDidNotSee(): void {
+        $this->rate(1, 'Erwachsene', 60.0, true);
+        $this->member(1, 'Erika', 'Mustermann');
+        $this->fees->expects($this->never())->method('insert');
+        $this->db->expects($this->once())->method('rollBack');
+        $this->expectException(ValidationException::class);
+        $this->on('2026-12-25')->renew(self::CLUB, 1, '2026', 1.0);
+    }
 }
