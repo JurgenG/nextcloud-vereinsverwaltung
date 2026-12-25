@@ -37,6 +37,7 @@ class MollieKeyServiceTest extends TestCase {
     private array $log = [];
     /** @var PaymentLink[] */
     private array $activeLinks = [];
+    private bool $openDonation = false;
 
     private function service(int|\Throwable $answer = 200, string $body = '{"resource":"profile","id":"pfl_1","name":"Musterverein"}'): MollieKeyService {
         $credentials = $this->createMock(ICredentialsManager::class);
@@ -79,7 +80,9 @@ class MollieKeyServiceTest extends TestCase {
         $links = $this->createMock(PaymentLinkMapper::class);
         $links->method('findByStatusInClub')->willReturnCallback(fn (string $status, int $clubId) => $status === 'active' ? $this->activeLinks : []);
         $l10n = SourceL10n::fromAppLanguage('de');
-        return new MollieKeyService($credentials, new MollieClient($clients, $logger, $l10n), $links, $audit, $l10n);
+        $donations = $this->createMock(\OCA\Verein\Db\DonationMapper::class);
+        $donations->method('hasOpen')->willReturnCallback(fn () => $this->openDonation);
+        return new MollieKeyService($credentials, new MollieClient($clients, $logger, $l10n), $links, $audit, $l10n, $donations);
     }
 
     public function testWithoutAKeyNothingIsConfigured(): void {
@@ -228,5 +231,20 @@ class MollieKeyServiceTest extends TestCase {
 
     public function testTheStatusNeverContainsTheKey(): void {
         $this->assertStringNotContainsString(substr(self::TEST_KEY, 5), json_encode($this->service()->save(1, self::TEST_KEY)));
+    }
+
+    public function testTheKeyStaysWhileADonationIsBeingPaid(): void {
+        $service = $this->service();
+        // after restoring a backup: no key, but an unfinished donation - it must be possible to enter one
+        $this->openDonation = true;
+        $service->save(1, self::TEST_KEY);
+        foreach ([fn () => $service->save(1, self::LIVE_KEY), fn () => $service->remove(1)] as $change) {
+            try {
+                $change();
+                $this->fail('no exception');
+            } catch (ValidationException) {
+                $this->assertSame(self::TEST_KEY, $service->keyFor(1));
+            }
+        }
     }
 }

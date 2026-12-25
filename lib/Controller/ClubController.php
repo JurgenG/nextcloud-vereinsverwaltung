@@ -206,6 +206,7 @@ class ClubController extends Controller {
             'city' => $this->request->getParam('city'),
             'documentsPath' => $this->request->getParam('documentsPath'),
             'calendarGroups' => $this->request->getParam('calendarGroups', ''),
+            'donationsEnabled' => $this->request->getParam('donationsEnabled'),
             'mailSenderName' => $this->request->getParam('mailSenderName'),
             'mailReplyTo' => $this->request->getParam('mailReplyTo'),
             'mailLogoUrl' => $this->request->getParam('mailLogoUrl'),

@@ -39,6 +39,8 @@ use OCP\AppFramework\Db\Entity;
  * @method void setMailSenderName(?string $mailSenderName)
  * @method ?string getMailReplyTo()
  * @method void setMailReplyTo(?string $mailReplyTo)
+ * @method ?bool getDonationsEnabled()
+ * @method void setDonationsEnabled(?bool $donationsEnabled)
  * @method ?string getCreatedAt()
  * @method void setCreatedAt(?string $createdAt)
  * @method ?string getUpdatedAt()
@@ -63,8 +65,14 @@ class Club extends Entity implements JsonSerializable {
     protected ?string $welcomeBody = null;
     // JSON list of the club's offices (1st chair, secretary, ...)
     protected ?string $offices = null;
+    // members can donate online (needs a Mollie key)
+    protected ?bool $donationsEnabled = null;
     protected ?string $createdAt = null;
     protected ?string $updatedAt = null;
+
+    public function __construct() {
+        $this->addType('donationsEnabled', 'bool');
+    }
 
     /** @return string[] */
     public function getCalendarGroupsArray(): array {
@@ -130,6 +138,7 @@ class Club extends Entity implements JsonSerializable {
             'calendarGroups' => $this->getCalendarGroupsArray(),
             'addressBookGroups' => $this->getAddressBookGroupsArray(),
             'addressBookFields' => $this->getAddressBookFieldList(),
+            'donationsEnabled' => (bool)$this->donationsEnabled,
             'roleMapping' => (object)$this->getRoleMappingArray(),
         ];
     }

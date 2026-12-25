@@ -50,7 +50,8 @@ class ClubService {
         private ?\OCA\Verein\Db\MemberPhotoMapper $photos = null,
         private ?\OCP\IDBConnection $db = null,
         private ?MollieKeyService $mollieKeys = null,
-        private ?\OCA\Verein\Db\PaymentLinkMapper $paymentLinks = null
+        private ?\OCA\Verein\Db\PaymentLinkMapper $paymentLinks = null,
+        private ?\OCA\Verein\Db\DonationMapper $donations = null
     ) {
         $this->l = $l10n ?? new SourceL10n();
     }
@@ -155,7 +156,11 @@ class ClubService {
             // without the club nobody would see what is still paid with them
             throw new ValidationException($this->l->t('There are active payment links. Withdraw them first (“Finances” tab), or discard them (“Club” tab) if that is not possible.'));
         }
+        if ($this->donations?->hasOpen($id)) {
+            throw new ValidationException($this->l->t('A donation is still being paid. Please try again later.'));
+        }
         $this->paymentLinks?->deleteByClub($id);
+        $this->donations?->deleteByClub($id);
         // fees of members removed earlier are all that can be left of them
         $this->sepaRuns?->deleteByClub($id);
         $this->fees?->deleteByClub($id);
@@ -393,6 +398,11 @@ class ClubService {
             $groups = preg_split('/[\s,;]+/', $groups, -1, PREG_SPLIT_NO_EMPTY);
         }
         $club->setCalendarGroups(json_encode(array_values(array_unique(array_map('strval', (array)$groups)))));
+
+        // not sent = unchanged
+        if (($data['donationsEnabled'] ?? null) !== null) {
+            $club->setDonationsEnabled($this->toBool($data['donationsEnabled']));
+        }
 
         // club address book (Contacts\ClubAddressBookProvider): not sent = unchanged, so a form or caller that does not
         // know these settings never widens or drops who sees the members' contact data
