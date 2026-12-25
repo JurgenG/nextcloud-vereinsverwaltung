@@ -4,6 +4,14 @@ Alle wichtigen Änderungen dieser App. Das Format folgt [Keep a Changelog](https
 
 ---
 
+## [1.32.0-beta.1] - 2026-12-31
+
+### ✨ Neu
+- **Mitgliedschaft selbst verlängern:** Hat der Verein einen Mollie-Zugang, bezahlen Mitglieder ihre offenen Beiträge unter „Meine Daten“ online. Ist nichts offen, legt „Mitgliedschaft verlängern“ den nächsten Beitrag an; bei einer vorzeitigen Verlängerung erscheint vorher eine Warnung. Der Beitragslauf berechnet ihn nicht noch einmal.
+- **Spenden:** Schaltet der Verein es im Reiter „Verein“ ein, können Mitglieder unter „Meine Daten“ online spenden. Spenden stehen in einer eigenen Liste im Reiter „Finanzen“, nicht bei den Beiträgen.
+
+---
+
 ## [1.31.0] - 2026-12-30
 
 ### ✨ Neu

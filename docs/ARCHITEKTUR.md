@@ -21,6 +21,7 @@ Verein ──< Mitgliedschaft >── Person ── (optional) Nextcloud-Konto
 |---|---|
 | `verein_clubs` | Name (eindeutig), Team-Ordner, Kalendergruppen, Adressbuch-Gruppen und -Zusatzfelder, Zuordnung „Vereinsfunktion → App-Rolle“ |
 | `verein_payment_links` | Zahlungslinks von Mollie je Beitrag, mit Status |
+| `verein_donations` | Online-Spenden von Mitgliedern; ohne `paid_at` noch nicht bezahlt |
 | `verein_club_accounts` | Bankkonten eines Vereins, ein Standardkonto |
 | `verein_members` | Personen: Anschrift, Geburtsdatum, eigene IBAN/BIC, verknüpftes Nextcloud-Konto, `anonymized_at` (siehe „Anonymisieren“) |
 | `verein_memberships` | Person × Verein: Funktion, Eintritt, Austritt (Datum oder `leave_unknown`: ausgetreten, Datum unbekannt), Mandat (Referenz, Datum, Datei), eigene Mitgliedsnummer (`member_number`, je Verein eindeutig, geprüft im `MemberService`) |
@@ -324,6 +325,24 @@ Zahlungslinks per E-Mail, freiwillig je Verein; ohne API-Schlüssel ändert sich
   mit demselben Link erneut versuchen kann.
 - Geld für einen nicht mehr passenden Beitrag wird nie still verbucht, sondern im Reiter „Finanzen“ gemeldet.
 - Rückerstattungen und Rückbuchungen erkennt die App nicht; der Beitrag wird dann von Hand wieder geöffnet.
+
+**Selbst bezahlen** („Meine Daten“, `MemberPaymentService`, `/me/payments`): Hat der Verein einen API-Schlüssel, zahlt ein Mitglied
+dort seine eigenen offenen Beiträge, mit demselben Link wie in der E-Mail. Stammdaten und Bankverbindung bleiben schreibgeschützt.
+- **Mitgliedschaft verlängern:** Ist nichts offen, legt der Knopf den Beitrag des laufenden Zeitraums an, falls es ihn noch nicht
+  gibt, sonst vorzeitig den des nächsten (`FeeRunService::renewal()`). Vor einer vorzeitigen Verlängerung erscheint eine Warnung.
+  Es gelten die Regeln des Beitragslaufs (Kategorie, Altersstaffel, Ehrenmitglieder, Austritt), höchstens ein Zeitraum im Voraus. Von Hand angelegte
+  Beiträge haben keinen `period`; sie zählen hier für den Zeitraum ihrer Fälligkeit, damit niemand dasselbe Jahr zweimal zahlt. Weil der
+  Beitrag denselben `period` trägt und unter derselben Sperre entsteht, berechnet ihn der Beitragslauf nicht noch einmal. Der Server
+  rechnet neu und lehnt ab, wenn Zeitraum oder Betrag nicht mehr dem entsprechen, was das Mitglied gesehen hat.
+- Nicht angeboten wird das Verlängern, wenn jemand anderes die Beiträge zahlt oder das Mitglied erst im laufenden Zeitraum
+  eingetreten ist und noch keinen Beitrag dafür hat (ob anteilig berechnet wird, entscheidet der Beitragslauf). Zusatzbeiträge von Gruppen kommen weiter mit dem Beitragslauf.
+- Ein selbst angelegter Beitrag bleibt offen, wenn die Zahlung abgebrochen wird. Ein selbst gestarteter Link läuft nach einem Tag
+  ab (`expires_at`), damit der Beitrag wieder in den SEPA-Export kommt. Verschickt der Verein den Link per E-Mail, entfällt der Ablauf.
+- **Spenden** (`DonationService`, Tabelle `verein_donations`): nur, wenn der Verein es im Reiter „Verein“ einschaltet
+  (`donations_enabled`) und nur für aktive Mitglieder. Eine Spende ist kein Beitrag: Sie steht in einer eigenen Liste (Reiter „Finanzen“ und „Meine Daten“) und kommt weder
+  in die Beitragsstatistik noch in Mahnlauf oder SEPA-Export. Sie läuft als einmalige Zahlung (`POST /v2/payments`), die von selbst
+  verfällt; nicht abgeschlossene Versuche werden gelöscht. Mollie erfährt keinen Namen. Spendenbescheinigungen erstellt die App nicht.
+- Solange eine Spende noch bezahlt werden kann, lassen sich API-Schlüssel und Verein nicht entfernen.
 - Datenschutz: Mollie verarbeitet die Zahlungsdaten der Mitglieder; der Verein nennt das in seiner Datenschutzerklärung. Mollie
   berechnet Gebühren je Zahlung.
 
