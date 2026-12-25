@@ -185,6 +185,32 @@ if ($mode === 'run') {
     check($fees->find($other->getId(), $goneFee->getId())->getMemberName() === null, 'kept name can be cleared');
     $fees->delete($other->getId(), $goneFee->getId());
 
+    // members pay by themselves: renewing (at most one period ahead, once) and donations
+    $feeRun = svc(FeeRunService::class);
+    $payer = svc(MemberService::class)->create($clubId, ['name' => 'CI Zahler', 'firstName' => 'Kim', 'joinDate' => '2015-01-01']);
+    $renewed = [];
+    while (($renewal = $feeRun->renewal($clubId, $payer->getId())) !== null && count($renewed) < 5) {
+        $renewed[] = $feeRun->renew($clubId, $payer->getId(), $renewal['period'], $renewal['amount'])->getId();
+    }
+    check(count($renewed) === 2, 'renewed for the current and the next period, not further');
+    array_map(fn (int $id) => $fees->delete($clubId, $id), $renewed);
+    $clubs->update($clubId, ['name' => 'CI Verein', 'donationsEnabled' => true]);
+    check($clubs->find($clubId)->getDonationsEnabled() === true, 'donations switched on');
+    $clubs->update($clubId, ['name' => 'CI Verein', 'street' => 'Vereinsweg 1', 'postalCode' => '12345', 'city' => 'Musterstadt', 'donationsEnabled' => false]);
+    $donations = svc(\OCA\Verein\Db\DonationMapper::class);
+    $donation = new \OCA\Verein\Db\Donation();
+    $donation->setClubId($clubId);
+    $donation->setMemberId($payer->getId());
+    $donation->setAmountCents(2500);
+    $donation->setPaymentId('tr_ci');
+    $donation->setCreatedAt(gmdate('Y-m-d H:i:s'));
+    $donation = $donations->insert($donation);
+    check($donations->hasOpen($clubId) && $donations->findPaidByClub($clubId) === [], 'donation not paid yet');
+    check($donations->markPaid($donation->getId(), '2026-12-25 00:30:00') && !$donations->markPaid($donation->getId(), '2026-12-26 00:30:00'), 'donation marked as paid once');
+    check($donations->findPaidByMember($payer->getId())[0]->getPaidAt() === '2026-12-25 00:30:00' && !$donations->hasOpen($clubId), 'paid donation found');
+    $donations->delete($donation);
+    svc(MemberService::class)->remove($clubId, $payer->getId());
+
     // audit log paging over real rows
     $log = svc(AuditLogMapper::class);
     $page1 = $log->findByClub($clubId, null, null, 5);

@@ -34,6 +34,7 @@ return [
         ['name' => 'mollie#update', 'url' => '/clubs/{clubId}/mollie', 'verb' => 'PUT'],
         ['name' => 'mollie#destroy', 'url' => '/clubs/{clubId}/mollie', 'verb' => 'DELETE'],
         ['name' => 'mollie#discardLinks', 'url' => '/clubs/{clubId}/mollie/discard-links', 'verb' => 'POST'],
+        ['name' => 'donation#index', 'url' => '/donations', 'verb' => 'GET'],
         ['name' => 'paymentLink#index', 'url' => '/payment-links', 'verb' => 'GET'],
         ['name' => 'paymentLink#send', 'url' => '/payment-links', 'verb' => 'POST'],
         ['name' => 'paymentLink#check', 'url' => '/payment-links/check', 'verb' => 'POST'],
@@ -43,6 +44,11 @@ return [
         // Self-service: the person linked to the logged-in Nextcloud account
         ['name' => 'me#index', 'url' => '/me', 'verb' => 'GET'],
         ['name' => 'me#export', 'url' => '/me/export', 'verb' => 'GET'],
+        ['name' => 'mePayment#index', 'url' => '/me/payments', 'verb' => 'GET'],
+        ['name' => 'mePayment#pay', 'url' => '/me/payments/fees/{feeId}', 'verb' => 'POST'],
+        ['name' => 'mePayment#renew', 'url' => '/me/payments/renew', 'verb' => 'POST'],
+        ['name' => 'mePayment#donate', 'url' => '/me/payments/donate', 'verb' => 'POST'],
+        ['name' => 'mePayment#check', 'url' => '/me/payments/check', 'verb' => 'POST'],
 
         // Members - all of these need a clubId parameter
         ['name' => 'member#index', 'url' => '/members', 'verb' => 'GET'],

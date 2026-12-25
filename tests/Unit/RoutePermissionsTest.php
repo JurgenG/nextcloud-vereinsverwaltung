@@ -22,6 +22,11 @@ class RoutePermissionsTest extends TestCase {
         'club#index' => 'returns only the clubs the current user has a role in',
         'me#index' => 'returns only the record of the person linked to the current account (self-service)',
         'me#export' => 'downloads only the record of the person linked to the current account',
+        'mePayment#index' => 'only the fees of the person linked to the current account',
+        'mePayment#pay' => 'pays only a fee of the person linked to the current account',
+        'mePayment#renew' => 'renews only the membership of the person linked to the current account',
+        'mePayment#donate' => 'a donation by the person linked to the current account',
+        'mePayment#check' => 'asks only for payments of the person linked to the current account',
     ];
 
     /**

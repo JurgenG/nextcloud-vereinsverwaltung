@@ -13,6 +13,8 @@
         {{ t('verein', 'This is the data the club has stored about you. If anything is wrong, please contact the board.') }}
       </p>
 
+      <MyPayments v-if="!checking" @changed="load" />
+
       <div class="card">
         <h3>{{ t('verein', 'Personal data') }}</h3>
         <dl>
@@ -77,6 +79,13 @@
         <p v-else class="hint">{{ t('verein', 'No fees recorded.') }}</p>
       </div>
 
+      <div v-if="data.donations.length" class="card">
+        <h3>{{ t('verein', 'Donations') }}</h3>
+        <ul>
+          <li v-for="(d, i) in data.donations" :key="i">{{ formatDate(d.paidDate.slice(0, 10)) }}: {{ formatMoney(d.amount) }} ({{ d.club }})</li>
+        </ul>
+      </div>
+
       <div class="actions">
         <NcButton variant="secondary" @click="download">{{ t('verein', 'Download my data (JSON)') }}</NcButton>
         <NcButton variant="tertiary" @click="print">{{ t('verein', 'Print') }}</NcButton>
@@ -98,16 +107,20 @@ import { formatMoney, formatDate, salutationLabel } from '../format'
 import { absoluteUrl } from '../absoluteUrl'
 import { extractErrorMessage } from '../errorMessage'
 import { formatFieldValue } from '../customFields'
+import MyPayments from './MyPayments.vue'
 
 export default {
   name: 'Me',
-  components: { NcButton },
+  components: { NcButton, MyPayments },
   setup() {
     const data = ref(null)
     const loading = ref(true)
     const error = ref('')
 
-    onMounted(async () => {
+    // back from the payment page: ask for the result first, so a paid fee is not offered again
+    const checking = ref(new URLSearchParams(window.location.search).has('payment'))
+
+    const load = async () => {
       try {
         const res = await axios.get(absoluteUrl('/apps/verein/me'))
         data.value = res.data
@@ -116,6 +129,18 @@ export default {
       } finally {
         loading.value = false
       }
+    }
+    onMounted(async () => {
+      if (checking.value) {
+        window.history.replaceState(null, '', window.location.pathname)
+        try {
+          await axios.post(absoluteUrl('/apps/verein/me/payments/check'))
+        } catch (e) {
+          // the background job finds the payment as well
+        }
+        checking.value = false
+      }
+      await load()
     })
 
     const personName = computed(() => {
@@ -138,7 +163,7 @@ export default {
     }
     const print = () => window.print()
 
-    return { t, n, data, loading, error, personName, address, formatDate, formatMoney, formatFieldValue, roleLabel, statusLabel, download, print }
+    return { checking, load, t, n, data, loading, error, personName, address, formatDate, formatMoney, formatFieldValue, roleLabel, statusLabel, download, print }
   }
 }
 </script>

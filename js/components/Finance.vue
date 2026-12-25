@@ -27,6 +27,8 @@
       <PaymentLinks v-if="loaded" :fees="fees" @done="fetchFees" />
     </div>
 
+    <Donations v-if="loaded" />
+
     <!-- Add a single fee: opened from the list header -->
     <div v-if="canWriteFinance && showForm" ref="formSection" class="form-section">
       <h2>{{ t('verein', 'Add fee') }}</h2>
@@ -181,13 +183,14 @@ import ExportButtons from './ExportButtons.vue'
 import FeeRun from './FeeRun.vue'
 import Dunning, { DUNNING_LEVELS } from './Dunning.vue'
 import PaymentLinks from './PaymentLinks.vue'
+import Donations from './Donations.vue'
 import { can } from '../store/club'
 import axios from '@nextcloud/axios'
 import { absoluteUrl as generateUrl } from '../absoluteUrl'
 
 export default {
   name: 'Finance',
-  components: { NcActionButton, NcActions, NcButton, NcTextField, NcSelect, ExportButtons, FeeRun, Dunning, PaymentLinks },
+  components: { NcActionButton, NcActions, NcButton, NcTextField, NcSelect, ExportButtons, FeeRun, Dunning, PaymentLinks, Donations },
   setup() {
     const canWriteFinance = computed(() => can('verein.finance.write'))
     const fees = ref([])

@@ -17,10 +17,10 @@ const instance = axios.create({
 
 // Transform plain objects to URL-encoded payloads for Nextcloud controllers,
 // and tell the backend which club the request is about (everything except
-// the club administration itself is scoped to the currently selected club)
+// the club administration and the own payments, which name their club themselves, is scoped to the selected club)
 instance.interceptors.request.use(config => {
   const clubId = clubState.currentId
-  if (clubId && !/^clubs(\/|$)/.test(config.url || '')) {
+  if (clubId && !/^(clubs|me)(\/|$)/.test(config.url || '')) {
     const method = (config.method || 'get').toLowerCase()
     if (method === 'get' || method === 'delete') {
       config.params = { ...config.params, clubId }
