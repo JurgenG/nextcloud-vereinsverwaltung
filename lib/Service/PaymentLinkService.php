@@ -43,6 +43,8 @@ class PaymentLinkService {
     /** longer than the 15 minutes a checkout stays open */
     private const RETRY_SECONDS = 3600;
     private const UNSUCCESSFUL = ['failed', 'canceled', 'expired'];
+    /** how long a link started by the member keeps the fee out of the SEPA export */
+    private const SELF_STARTED_SECONDS = 86400;
     /** a link still without an id at Mollie after this time belongs to a request that died */
     private const RESERVATION_SECONDS = 3600;
 
@@ -130,6 +132,10 @@ class PaymentLinkService {
                     }
                     $existing = $active[$row['feeId']] ?? null;
                     $link = $this->reusable($existing, $row['fee'], $key) ?? $this->create($club, $row['fee'], $key);
+                    if ($link->getExpiresAt() !== null) {
+                        $link->setExpiresAt(null); // the member may read the email days later
+                        $this->links->update($link);
+                    }
                     $ready[] = $row + ['url' => $link->getUrl(), 'new' => $existing?->getId() === $link->getId() ? null : $link];
                 } catch (DependencyMissingException|ValidationException $e) {
                     $outage = $e instanceof DependencyMissingException ? $e : null;
@@ -245,11 +251,39 @@ class PaymentLinkService {
         $this->auditLog?->record($clubId, 'fee', $link->getFeeId(), 'payment_resolved', ['paymentId' => $link->getPaymentId()]);
     }
 
-    /** Compares the active links of one club, or of all clubs (background job), with Mollie. */
-    public function reconcile(?int $clubId = null): void {
+    /**
+     * The payment page of one unpaid fee, for the member it belongs to (the caller checks that); no email is sent.
+     *
+     * @throws ValidationException
+     * @throws DependencyMissingException if Mollie cannot be asked
+     */
+    public function urlFor(int $clubId, int $feeId, string $returnUrl): string {
+        $key = $this->key($clubId);
+        $fee = $this->fees->findInClub($feeId, $clubId);
+        if (!in_array($fee->getStatus(), self::PAYABLE, true) || self::cents($fee) <= 0) {
+            throw new ValidationException($this->l->t('This fee can no longer be paid online'));
+        }
+        $link = $this->reusable($this->activeByFee($clubId)[$feeId] ?? null, $fee, $key);
+        if ($link === null || $link->getExpiresAt() !== null) {
+            $link ??= $this->create($this->clubs->find($clubId), $fee, $key, $returnUrl);
+            $link->setExpiresAt(gmdate('Y-m-d H:i:s', time() + self::SELF_STARTED_SECONDS));
+            $this->links->update($link);
+        }
+        return $link->getUrl();
+    }
+
+    /**
+     * Compares the active links of one club, or of all clubs (background job), with Mollie.
+     *
+     * @param int[]|null $feeIds only the links of these fees
+     */
+    public function reconcile(?int $clubId = null, ?array $feeIds = null): void {
         // shortcut: one request per link and at most 200 links per run, use Mollie webhooks if clubs outgrow this
         $links = $clubId === null ? $this->links->findActive(self::MAX_PER_RUN) : array_slice($this->links->findByStatusInClub('active', $clubId), 0, self::MAX_PER_RUN);
         foreach ($links as $link) {
+            if ($feeIds !== null && !in_array($link->getFeeId(), $feeIds, true)) {
+                continue;
+            }
             try {
                 $key = $this->keys->keyFor($link->getClubId());
                 if ($link->getLinkId() === null) {
@@ -271,7 +305,8 @@ class PaymentLinkService {
     private function check(PaymentLink $link, #[\SensitiveParameter] string $key): void {
         $fee = $this->feeOf($link);
         // without a url it is archived already and was only waiting for a payment in progress
-        if ($link->getUrl() === null || $fee === null || !$this->matches($link, $fee)) {
+        if ($link->getUrl() === null || $fee === null || !$this->matches($link, $fee)
+            || ($link->getExpiresAt() !== null && $link->getExpiresAt() < gmdate('Y-m-d H:i:s'))) {
             $this->close($link, $key);
             return;
         }
@@ -398,7 +433,7 @@ class PaymentLinkService {
     }
 
     /** Reserves the fee first, so a SEPA export at the same moment already leaves it out. */
-    private function create(Club $club, Fee $fee, #[\SensitiveParameter] string $key): PaymentLink {
+    private function create(Club $club, Fee $fee, #[\SensitiveParameter] string $key, ?string $returnUrl = null): PaymentLink {
         $clubId = $club->getId();
         $link = $this->locked($clubId, function () use ($clubId, $fee): PaymentLink {
             $current = $this->fees->findInClub($fee->getId(), $clubId);
@@ -421,7 +456,7 @@ class PaymentLinkService {
                 'description' => mb_substr($this->doc->t('Fee no. %1$s – %2$s', [$fee->getId(), $club->getName()]), 0, 255),
                 'amount' => $this->amount($link->getAmountCents()),
                 'reusable' => false,
-            ]);
+            ] + ($returnUrl === null ? [] : ['redirectUrl' => $returnUrl]));
             $id = $answer['data']['id'] ?? null;
             $url = $answer['data']['_links']['paymentLink']['href'] ?? null;
             if ($answer['status'] !== 201 || !is_string($id) || preg_match('/^pl_\w+$/D', $id) !== 1
