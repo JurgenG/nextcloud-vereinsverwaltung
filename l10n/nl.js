@@ -1260,7 +1260,26 @@ OC.L10N.register(
         "Add, keep the other values": "Toevoegen, andere waarden behouden",
         "Remove, keep the other values": "Verwijderen, andere waarden behouden",
         "Replace all values": "Alle waarden vervangen",
-        "Values": "Waarden"
+        "Values": "Waarden",
+        "Account in Vereinsbuchhaltung": "Account in Vereinsbuchhaltung",
+        "Bank details and mandate (reading; for department heads also editing)": "Bankgegevens en mandaat (lezen; voor afdelingshoofden ook wijzigen)",
+        "File format": "Bestandsformaat",
+        "Hand over": "Overdragen",
+        "Hand over to Vereinsbuchhaltung": "Overdragen aan Vereinsbuchhaltung",
+        "Handed over to Vereinsbuchhaltung": "Overgedragen aan Vereinsbuchhaltung",
+        "Only {done} of {total} proposals were handed over. {reason}": "Slechts {done} van {total} voorstellen werden overgedragen. {reason}",
+        "The bank statement will show this collection as one credit. Hand over how it is made up, and the bookkeeper in Vereinsbuchhaltung finds it under “To assign” and splits the credit with one click. Nothing is booked automatically. The proposals are sent with your Nextcloud account, so it needs the bookkeeper role there.": "Op de bankafschriften verschijnt deze inning als één creditering. Draag over waaruit ze bestaat: de boekhouder in Vereinsbuchhaltung vindt ze dan onder “Toe te wijzen” en verdeelt de creditering met één klik. Er wordt niets automatisch geboekt. De voorstellen worden met je Nextcloud-account verstuurd, dat daar dus de rol van boekhouder nodig heeft.",
+        "The chip “Split as proposed” only appears when every part has an account; otherwise the bookkeeper books by hand. Handing over again replaces the open proposals of this collection.": "De knop “Verdelen zoals voorgesteld” verschijnt alleen als elk onderdeel een rekening heeft; anders boekt de boekhouder met de hand. Opnieuw overdragen vervangt de openstaande voorstellen van deze inning.",
+        "The date lies in a closed financial year in Vereinsbuchhaltung.": "De datum valt in een afgesloten boekjaar in Vereinsbuchhaltung.",
+        "Unknown file format": "Onbekend bestandsformaat",
+        "Vereinsbuchhaltung already has too many open proposals.": "Vereinsbuchhaltung heeft al te veel openstaande voorstellen.",
+        "Vereinsbuchhaltung could not be reached.": "Vereinsbuchhaltung was niet bereikbaar.",
+        "Vereinsbuchhaltung refused the proposal.": "Vereinsbuchhaltung heeft het voorstel geweigerd.",
+        "Your account has no role in Vereinsbuchhaltung. Ask the administrator there to give it the bookkeeper role.": "Je account heeft geen rol in Vereinsbuchhaltung. Vraag de beheerder daar om de rol van boekhouder toe te kennen.",
+        "Your account needs the bookkeeper role in Vereinsbuchhaltung.": "Je account heeft de rol van boekhouder nodig in Vereinsbuchhaltung.",
+        "pain.008.001.02 is accepted by all banks today. Switch to pain.008.001.08 when your bank asks for it; ask your bank which of the two it takes.": "pain.008.001.02 wordt vandaag door alle banken aanvaard. Schakel over op pain.008.001.08 wanneer je bank erom vraagt; vraag aan je bank welk van de twee ze aanneemt.",
+        "{fee}, direct debit of {date}": "{fee}, domiciliëring van {date}",
+        "– choose later –": "– later kiezen –"
     },
     "nplurals=2; plural=(n != 1);"
 );

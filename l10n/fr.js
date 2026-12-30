@@ -1260,7 +1260,26 @@ OC.L10N.register(
         "Add, keep the other values": "Ajouter, conserver les autres valeurs",
         "Remove, keep the other values": "Retirer, conserver les autres valeurs",
         "Replace all values": "Remplacer toutes les valeurs",
-        "Values": "Valeurs"
+        "Values": "Valeurs",
+        "Account in Vereinsbuchhaltung": "Compte dans Vereinsbuchhaltung",
+        "Bank details and mandate (reading; for department heads also editing)": "Coordonnées bancaires et mandat (lecture ; pour les responsables de section aussi modification)",
+        "File format": "Format de fichier",
+        "Hand over": "Transmettre",
+        "Hand over to Vereinsbuchhaltung": "Transmettre à Vereinsbuchhaltung",
+        "Handed over to Vereinsbuchhaltung": "Transmis à Vereinsbuchhaltung",
+        "Only {done} of {total} proposals were handed over. {reason}": "Seulement {done} propositions sur {total} ont été transmises. {reason}",
+        "The bank statement will show this collection as one credit. Hand over how it is made up, and the bookkeeper in Vereinsbuchhaltung finds it under “To assign” and splits the credit with one click. Nothing is booked automatically. The proposals are sent with your Nextcloud account, so it needs the bookkeeper role there.": "L’extrait de compte affichera cet encaissement comme un seul crédit. Transmettez sa composition : le comptable dans Vereinsbuchhaltung le trouve alors sous « À affecter » et répartit le crédit en un clic. Rien n’est comptabilisé automatiquement. Les propositions sont envoyées avec votre compte Nextcloud, qui doit donc y avoir le rôle de comptable.",
+        "The chip “Split as proposed” only appears when every part has an account; otherwise the bookkeeper books by hand. Handing over again replaces the open proposals of this collection.": "Le bouton « Répartir comme proposé » n’apparaît que si chaque partie a un compte ; sinon le comptable comptabilise à la main. Transmettre à nouveau remplace les propositions ouvertes de cet encaissement.",
+        "The date lies in a closed financial year in Vereinsbuchhaltung.": "La date se situe dans un exercice comptable clôturé dans Vereinsbuchhaltung.",
+        "Unknown file format": "Format de fichier inconnu",
+        "Vereinsbuchhaltung already has too many open proposals.": "Vereinsbuchhaltung a déjà trop de propositions ouvertes.",
+        "Vereinsbuchhaltung could not be reached.": "Vereinsbuchhaltung n’a pas pu être joint.",
+        "Vereinsbuchhaltung refused the proposal.": "Vereinsbuchhaltung a refusé la proposition.",
+        "Your account has no role in Vereinsbuchhaltung. Ask the administrator there to give it the bookkeeper role.": "Votre compte n’a aucun rôle dans Vereinsbuchhaltung. Demandez à l’administrateur de lui attribuer le rôle de comptable.",
+        "Your account needs the bookkeeper role in Vereinsbuchhaltung.": "Votre compte a besoin du rôle de comptable dans Vereinsbuchhaltung.",
+        "pain.008.001.02 is accepted by all banks today. Switch to pain.008.001.08 when your bank asks for it; ask your bank which of the two it takes.": "pain.008.001.02 est accepté aujourd’hui par toutes les banques. Passez à pain.008.001.08 lorsque votre banque le demande ; demandez à votre banque lequel des deux elle accepte.",
+        "{fee}, direct debit of {date}": "{fee}, domiciliation du {date}",
+        "– choose later –": "– choisir plus tard –"
     },
     "nplurals=2; plural=(n > 1);"
 );
