@@ -4,7 +4,7 @@ Alle wichtigen Änderungen dieser App. Das Format folgt [Keep a Changelog](https
 
 ---
 
-## [1.31.0] - unveröffentlicht
+## [1.31.0] - 2026-12-30
 
 ### ✨ Neu
 - **Beiträge online bezahlen (Mollie):** Im Reiter „Finanzen“ lassen sich für offene Beiträge Zahlungslinks per E-Mail verschicken. Bezahlte Beiträge werden nach einigen Minuten automatisch auf „bezahlt“ gesetzt. Beiträge mit aktivem Link kommen nicht in die SEPA-Datei, damit niemand doppelt zahlt; ein Link lässt sich jederzeit zurückziehen. Wird ein Beitrag storniert, geändert oder anders bezahlt, wird sein Link gesperrt. Geht trotzdem Geld ein, wird das gemeldet. Wurde eine begonnene Zahlung nicht abgeschlossen, steht das neben dem Link.
