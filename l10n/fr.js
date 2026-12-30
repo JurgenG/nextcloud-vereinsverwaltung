@@ -244,6 +244,7 @@ OC.L10N.register(
         "Empty: the earliest possible date. Set a date if you announce the collection in advance – the file then uses the same date.": "Vide : la date la plus proche possible. Indiquez une date si vous annoncez l’encaissement à l’avance – le fichier utilise alors la même date.",
         "End": "Terminer",
         "Enter a name or account name": "Saisissez un nom ou un nom de compte",
+        "Enter the API key of the club’s own Mollie account; you find it in the Mollie dashboard under Developers. A test key (test_…) works without real money. The key is stored encrypted, never shown again and not part of backups: after restoring one, enter it again.": "Saisissez la clé API du compte Mollie propre à l’association ; vous la trouverez dans le tableau de bord Mollie, sous « Developers ». Une clé de test (test_…) fonctionne sans argent réel. La clé est enregistrée sous forme chiffrée, n’est plus jamais affichée et ne fait pas partie des sauvegardes : saisissez-la à nouveau après une restauration.",
         "Error activating the member": "Erreur lors de l’activation du membre",
         "Error adding the fee": "Erreur lors de l’ajout de la cotisation",
         "Error assigning the role": "Erreur lors de l’attribution du rôle",

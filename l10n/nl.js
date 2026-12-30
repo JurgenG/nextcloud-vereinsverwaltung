@@ -244,6 +244,7 @@ OC.L10N.register(
         "Empty: the earliest possible date. Set a date if you announce the collection in advance – the file then uses the same date.": "Leeg: de vroegst mogelijke datum. Stel een datum in als je de inning vooraf aankondigt – het bestand gebruikt dan dezelfde datum.",
         "End": "Einde",
         "Enter a name or account name": "Vul een naam of accountnaam in",
+        "Enter the API key of the club’s own Mollie account; you find it in the Mollie dashboard under Developers. A test key (test_…) works without real money. The key is stored encrypted, never shown again and not part of backups: after restoring one, enter it again.": "Vul de API-sleutel van de eigen Mollie-account van de vereniging in; je vindt die in het Mollie-dashboard onder “Developers”. Een testsleutel (test_…) werkt zonder echt geld. De sleutel wordt versleuteld opgeslagen, nooit meer getoond en zit niet in back-ups: vul hem opnieuw in nadat je een back-up hebt teruggezet.",
         "Error activating the member": "Fout bij het activeren van het lid",
         "Error adding the fee": "Fout bij het toevoegen van het lidgeld",
         "Error assigning the role": "Fout bij het toewijzen van de rol",
