@@ -485,6 +485,7 @@ OC.L10N.register(
         "Payment link": "Zahlungslink",
         "Payment link not found": "Zahlungslink nicht gefunden",
         "payment link withdrawn": "Zahlungslink zurückgezogen",
+        "payment links discarded": "Zahlungslinks verworfen",
         "payment links sent by email": "Zahlungslinks per E-Mail gesendet",
         "PDF": "PDF",
         "PDF export": "PDF-Export",

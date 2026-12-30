@@ -485,6 +485,7 @@ OC.L10N.register(
         "Payment link": "Betaallink",
         "Payment link not found": "Betaallink niet gevonden",
         "payment link withdrawn": "betaallink ingetrokken",
+        "payment links discarded": "betaallinks verworpen",
         "payment links sent by email": "betaallinks per e-mail verstuurd",
         "PDF": "PDF",
         "PDF export": "PDF-export",

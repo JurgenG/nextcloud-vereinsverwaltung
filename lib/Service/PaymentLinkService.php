@@ -183,7 +183,7 @@ class PaymentLinkService {
         if ($status !== 'closed') {
             throw new ValidationException($this->l->t('The link has been paid in the meantime.'));
         }
-        $this->auditLog?->record($clubId, 'fee', $link->getFeeId(), 'payment_link_withdraw');
+        $this->auditLog?->record($clubId, 'fee', $link->getFeeId(), 'link_withdrawn');
     }
 
     /**
@@ -232,7 +232,7 @@ class PaymentLinkService {
             }
         }
         if ($closed + $discarded > 0) {
-            $this->auditLog?->record($clubId, 'fee', 0, 'payment_links_discarded', ['closed' => $closed, 'discarded' => $discarded]);
+            $this->auditLog?->record($clubId, 'fee', 0, 'links_discarded', ['closed' => $closed, 'discarded' => $discarded]);
         }
         return ['closed' => $closed, 'discarded' => $discarded, 'stillPayable' => $stillPayable];
     }

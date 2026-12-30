@@ -462,7 +462,7 @@ class PaymentLinkServiceTest extends TestCase {
         $this->key = null;
         $this->service->discardActive(self::CLUB);
 
-        $this->assertSame('payment_links_discarded', end($this->audit)[3]);
+        $this->assertSame('links_discarded', end($this->audit)[3]);
     }
 
     public function testWithdrawingArchivesTheLink(): void {
