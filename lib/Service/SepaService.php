@@ -42,7 +42,8 @@ class SepaService {
         private ?FeeRateMapper $feeRates = null,
         private ?ClubGroupMapper $groups = null,
         private ?\OCP\IDBConnection $db = null,
-        private ?\OCA\Verein\Db\SepaRunMapper $runs = null
+        private ?\OCA\Verein\Db\SepaRunMapper $runs = null,
+        private ?\OCA\Verein\Db\PaymentLinkMapper $paymentLinks = null
     ) {
         $this->l = $l10n ?? new SourceL10n();
         $this->doc = $documentL10n?->get() ?? $this->l;
@@ -230,10 +231,9 @@ class SepaService {
         if ($ids === []) {
             return 0;
         }
-        $now = date('Y-m-d H:i:s');
         return $paid
-            ? $this->feeMapper->markPaidInClub($clubId, $ids, $now, ['collecting'])
-            : $this->feeMapper->moveStatusInClub($clubId, $ids, ['collecting'], 'open', $now);
+            ? $this->feeMapper->markPaidInClub($clubId, $ids, Clock::nowOf($this->clock)->format('Y-m-d H:i:s'), ['collecting'])
+            : $this->feeMapper->moveStatusInClub($clubId, $ids, ['collecting'], 'open', date('Y-m-d H:i:s'));
     }
 
     /** Unique per file: banks reject a message id they have already seen. */
@@ -372,6 +372,7 @@ class SepaService {
             $groupNames[$group->getId()] = $group->getName();
         }
         $bookings = [];
+        $linked = $this->paymentLinks?->activeFeeIds($clubId) ?? [];
 
         foreach ($this->feeMapper->findByStatusesInClub(['open', 'overdue'], $clubId) as $fee) {
             $member = $clubMembers[$fee->getMemberId()] ?? null;
@@ -404,7 +405,10 @@ class SepaService {
             $collectionDate = (self::isDate($due) && $due > $earliest) ? self::targetDayFrom($due) : $earliest;
 
             $reason = null;
-            if ($membership !== null && $membership->getDeactivated()) {
+            if (isset($linked[$fee->getId()])) {
+                // it could be paid at any moment, the member would pay twice
+                $reason = $this->l->t('has an active payment link');
+            } elseif ($membership !== null && $membership->getDeactivated()) {
                 $reason = $this->l->t('member deactivated');
             } elseif ($debtor->getDeceased()) {
                 // the mandate ends with the account holder's death; heirs need a new one

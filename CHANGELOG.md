@@ -4,6 +4,44 @@ Alle wichtigen Änderungen dieser App. Das Format folgt [Keep a Changelog](https
 
 ---
 
+## [1.31.0] - 2026-12-30
+
+### ✨ Neu
+- **Beiträge online bezahlen (Mollie):** Im Reiter „Finanzen“ lassen sich für offene Beiträge Zahlungslinks per E-Mail verschicken. Bezahlte Beiträge werden nach einigen Minuten automatisch auf „bezahlt“ gesetzt. Beiträge mit aktivem Link kommen nicht in die SEPA-Datei, damit niemand doppelt zahlt; ein Link lässt sich jederzeit zurückziehen. Wird ein Beitrag storniert, geändert oder anders bezahlt, wird sein Link gesperrt. Geht trotzdem Geld ein, wird das gemeldet. Wurde eine begonnene Zahlung nicht abgeschlossen, steht das neben dem Link.
+- **Eigener Mollie-Zugang je Verein:** Wer „Verein verwalten“ darf, hinterlegt im Reiter „Verein“ den API-Schlüssel des vereinseigenen Mollie-Kontos, auch einen Testschlüssel. Er wird vor dem Speichern bei Mollie geprüft, verschlüsselt abgelegt und nie wieder angezeigt; nach dem Wiederherstellen einer Sicherung muss er neu eingegeben werden.
+- Mollie verarbeitet dabei Zahlungsdaten der Mitglieder (bitte in der Datenschutzerklärung des Vereins nennen) und berechnet Gebühren je Zahlung.
+- Jeder Aufruf bei Mollie steht zur Fehlersuche im Nextcloud-Log, mit Mollies Begründung bei einer Ablehnung, aber ohne Schlüssel und Mitgliedsdaten.
+- **Zahlungslinks verwerfen:** Lassen sich aktive Links nicht zurückziehen, etwa weil der Schlüssel nach einer Wiederherstellung fehlt oder ein anderes Mollie-Konto verwendet werden soll, gibt es im Reiter „Verein“ die Schaltfläche „Zahlungslinks verwerfen“. Bezahlte Links werden vorher verbucht, die übrigen soweit möglich bei Mollie archiviert; was dort noch bezahlbar bleibt, wird mit seiner Link-Nummer genannt. Danach lassen sich Schlüssel ersetzen oder entfernen und der Verein löschen, und die Beiträge kommen wieder in die SEPA-Datei.
+- **Niederländisch und Französisch:** Oberfläche, Meldungen und Dokumente gibt es jetzt auch auf Niederländisch (`l10n/nl.json`, „je“) und Französisch (`l10n/fr.json`, „vous“), mit belgischen Fachbegriffen (Domiciliëring/domiciliation, Mededeling/communication). Welche Sprache erscheint, richtet sich wie bisher nach der Sprache des Kontos bzw. der Instanz. Der CSV-Import erkennt weiterhin nur englische und deutsche Überschriften.
+
+### 🔄 Geändert
+- **Offene Beiträge beim Entfernen nur mit Häkchen stornieren:** Hat ein Mitglied noch offene oder überfällige Beiträge, zeigt „Aus dem Verein entfernen“ das Häkchen „Offene Beiträge stornieren“; entfernt wird erst, wenn es gesetzt ist. Ohne offene Beiträge entfernt der Dialog wie bisher. Per API: `DELETE /members/{id}?cancelFees=1`, sonst antwortet der Server mit einem Fehler.
+- Fehlermeldungen beim Speichern eines Mitglieds und im Dashboard erscheinen als Nextcloud-Hinweis und bleiben stehen, statt nach 5 Sekunden zu verschwinden; beim Mitglied stehen sie jetzt direkt über „Speichern“.
+- Die Vorschau vor dem Zurückspielen einer Sicherung zählt die vorhandenen Daten, statt sie (samt Fotos) komplett zu laden.
+
+### 🐛 Behoben
+- **Altes Beitragsformular überschreibt keine Zahlung mehr:** Wurde ein Beitrag bezahlt oder per SEPA exportiert, während jemand sein Formular offen hatte, setzte das Speichern ihn wieder auf „unbezahlt“, und er konnte ein zweites Mal eingezogen werden. Jetzt erscheint ein Hinweis, und die Liste zeigt den aktuellen Stand.
+- **Stornierte Beiträge zählen nicht mehr als ausstehend:** „Gesamt ausstehend“ im Reiter „Finanzen“ enthielt auch stornierte Beiträge.
+- **Mitglieder anlegen, entfernen und anonymisieren ganz oder gar nicht:** Ein Fehler mittendrin (z. B. eine nicht mehr vorhandene zahlende Person) konnte Personen ohne Mitgliedschaft oder halb entfernte Daten zurücklassen. Jetzt wird dann alles zurückgenommen.
+- **Verein löschen ganz oder gar nicht:** Ein Datenbankfehler mittendrin konnte einen Verein ohne Beiträge und Einstellungen zurücklassen.
+- **Übernommene Personen stehen im Protokoll:** Wurde eine Person aus einem anderen Verein hinzugefügt, fehlte der Eintrag, wer das getan hat.
+- **„Bezahlt am“ auch bei Zahlungen von Hand:** Wird ein Beitrag im Formular auf „bezahlt“ gestellt, steht jetzt das Datum dabei; wird er wieder geöffnet, verschwindet es.
+- **Große Sicherungen hochladen:** Eine Sicherung mit einigen hundert Mitgliederfotos war größer als die erlaubten 20 MB und ließ sich nicht wieder hochladen. Jetzt sind 100 MB möglich; bei noch größeren Dateien nennt die Meldung den `occ`-Befehl.
+- **Beiträge im Einzug fehlen nicht mehr in der Statistik:** Nach einem SEPA-Export standen sie weder unter offen noch bezahlt oder überfällig. Jetzt gibt es dafür eine eigene Kachel und einen eigenen Balken.
+- **Keine doppelten Mahnungen bei gleichzeitigen Mahnläufen:** Starteten zwei Personen den Mahnlauf im selben Moment, bekam jedes Mitglied zwei Schreiben.
+- **Gruppen zählen überall gleich:** Wer eine Gruppe zu einem späteren Tag verlässt, fehlte sofort in der Gruppenliste, war für die Abteilungsleitung aber noch sichtbar. Jetzt zählt der letzte Tag überall mit.
+- **Geburtstage und Jubiläen im Dashboard kurz nach Mitternacht:** Die Liste begann in den ersten ein bis zwei Stunden des Tages noch mit dem Vortag.
+- **„Bezahlt am“ zeigt den richtigen Tag:** Zahlungen kurz nach Mitternacht standen mit dem Vortag in der Liste (gespeichert wurde die UTC-Zeit).
+- **Alter und Mitgliedsjahre kurz nach Mitternacht:** Am Geburtstag stand in den ersten ein bis zwei Stunden noch das alte Alter in der Mitgliederliste.
+- **Ein Zahlungslink hält die anderen nicht mehr auf:** Gab Mollie zu einem Link dauerhaft keine brauchbare Antwort, prüfte der Hintergrundjob immer wieder nur diesen, und Zahlungen aller Vereine blieben unverbucht.
+- **Online-Zahlungen stehen mit dem richtigen Tag in der Liste:** Zahlungen kurz nach Mitternacht erschienen mit dem Vortag (gespeichert wurde die UTC-Zeit).
+
+### 🔒 Sicherheit
+- **Mitglied mit verknüpftem Konto entfernen nur mit „Rollen verwalten“:** Wer nur Mitglieder verwalten darf, konnte ein Mitglied mit verknüpftem Nextcloud-Konto aus dem Verein entfernen und ihm so die Rechte aus seiner Mitgliedschaft nehmen, obwohl Austrittsdatum und Deaktivieren dafür schon „Rollen verwalten“ verlangen. Entfernen verlangt jetzt dasselbe Recht.
+- **Gelöschte Konten hinterlassen keine Rechte:** Wird ein Nextcloud-Konto gelöscht, entfernt die App seine Rollen und die Verknüpfung mit dem Mitglied. Bisher bekam ein neues Konto mit demselben Benutzernamen die Rechte und „Meine Daten“ der früheren Person. Das Mitglied selbst bleibt erhalten.
+
+---
+
 ## [1.30.0] - 2026-12-30
 
 ### ✨ Neu
@@ -22,6 +60,9 @@ Alle wichtigen Änderungen dieser App. Das Format folgt [Keep a Changelog](https
 
 ### 🐛 Behoben
 - **Escape schließt die Dialoge „Person unwiderruflich anonymisieren“ und „Ausgewählte ändern“:** Stand der Cursor in einem Eingabefeld, reagierten beide nicht auf die Taste. Eine offene Auswahlliste schließt sich beim ersten Escape, der Dialog beim zweiten.
+
+### 🔄 Geändert
+- **Offene Beiträge beim Entfernen nur mit Häkchen stornieren:** Hat ein Mitglied noch offene oder überfällige Beiträge, zeigt „Aus dem Verein entfernen“ das Häkchen „Offene Beiträge stornieren“; entfernt wird erst, wenn es gesetzt ist. Ohne offene Beiträge entfernt der Dialog wie bisher. Per API: `DELETE /members/{id}?cancelFees=1`, sonst antwortet der Server mit einem Fehler.
 
 ---
 

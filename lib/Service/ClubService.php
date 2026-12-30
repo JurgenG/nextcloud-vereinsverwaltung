@@ -47,7 +47,10 @@ class ClubService {
         private ?\OCA\Verein\Db\CustomFieldMapper $customFields = null,
         private ?\OCA\Verein\Db\CustomSectionMapper $customSections = null,
         private ?\OCA\Verein\Db\SepaRunMapper $sepaRuns = null,
-        private ?\OCA\Verein\Db\MemberPhotoMapper $photos = null
+        private ?\OCA\Verein\Db\MemberPhotoMapper $photos = null,
+        private ?\OCP\IDBConnection $db = null,
+        private ?MollieKeyService $mollieKeys = null,
+        private ?\OCA\Verein\Db\PaymentLinkMapper $paymentLinks = null
     ) {
         $this->l = $l10n ?? new SourceL10n();
     }
@@ -133,10 +136,26 @@ class ClubService {
      * @throws ValidationException
      */
     public function delete(int $id): void {
+        $this->db?->beginTransaction();
+        try {
+            $this->doDelete($id);
+            $this->db?->commit();
+        } catch (\Throwable $e) {
+            $this->db?->rollBack();
+            throw $e;
+        }
+    }
+
+    private function doDelete(int $id): void {
         $club = $this->clubMapper->find($id);
         if ($this->membershipMapper->countByClub($id) > 0) {
             throw new ValidationException($this->l->t('The club still has members and cannot be deleted'));
         }
+        if (($this->paymentLinks?->activeFeeIds($id) ?? []) !== []) {
+            // without the club nobody would see what is still paid with them
+            throw new ValidationException($this->l->t('There are active payment links. Withdraw them first (“Finances” tab), or discard them (“Club” tab) if that is not possible.'));
+        }
+        $this->paymentLinks?->deleteByClub($id);
         // fees of members removed earlier are all that can be left of them
         $this->sepaRuns?->deleteByClub($id);
         $this->fees?->deleteByClub($id);
@@ -149,6 +168,7 @@ class ClubService {
         $this->accountMapper->deleteByClub($id);
         $this->feeRates->deleteByClub($id);
         $this->userRoleMapper->deleteByClub($id);
+        $this->mollieKeys?->forget($id);
         $this->clubMapper->delete($club);
         $this->auditLog?->record($id, 'club', $id, 'delete');
     }

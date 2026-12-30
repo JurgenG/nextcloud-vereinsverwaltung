@@ -7,6 +7,7 @@ namespace OCA\Verein\Tests\Unit;
 
 use OCA\Verein\L10n\SourceL10n;
 use OCA\Verein\Service\BackupService;
+use OCA\Verein\Service\MollieKeyService;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\Files\IAppData;
@@ -187,6 +188,23 @@ class BackupServiceTest extends TestCase {
         $this->assertCount(count(BackupService::ADMIN_ONLY_TABLES), $kept);
     }
 
+    public function testCountingDoesNotLoadTheTables(): void {
+        $result = $this->createMock(\OCP\DB\IResult::class);
+        $result->expects($this->never())->method('fetchAll');
+        $result->method('fetchOne')->willReturn('3');
+        $qb = $this->createMock(\OCP\DB\QueryBuilder\IQueryBuilder::class);
+        $qb->method('select')->willReturnSelf();
+        $qb->method('from')->willReturnSelf();
+        $qb->method('func')->willReturn($this->createMock(\OCP\DB\QueryBuilder\IFunctionBuilder::class));
+        $qb->method('executeQuery')->willReturn($result);
+        $db = $this->createMock(IDBConnection::class);
+        $db->method('getQueryBuilder')->willReturn($qb);
+        $service = new BackupService($db, $this->createMock(IAppDataFactory::class), $this->createMock(IAppManager::class),
+            $this->createMock(ITimeFactory::class), $this->createMock(LoggerInterface::class));
+
+        $this->assertSame(array_fill_keys(BackupService::TABLES, 3), $service->currentCounts());
+    }
+
     /**
      * @dataProvider brokenBackups
      */
@@ -212,14 +230,15 @@ class BackupServiceTest extends TestCase {
     }
 
     /** A service whose query builder accepts everything and throws on the Nth write statement. */
-    private function serviceWithFailingWrite(?int $failOnStatement, ?\OCP\IDBConnection &$db = null, ?LoggerInterface $logger = null): BackupService {
+    private function serviceWithFailingWrite(?int $failOnStatement, ?\OCP\IDBConnection &$db = null, ?LoggerInterface $logger = null, ?MollieKeyService $mollieKeys = null, array $rows = []): BackupService {
         $result = $this->createMock(\OCP\DB\IResult::class);
-        $result->method('fetchAll')->willReturn([]);
+        $result->method('fetchAll')->willReturn($rows);
         $calls = 0;
         $qb = $this->createMock(\OCP\DB\QueryBuilder\IQueryBuilder::class);
         foreach (['select', 'from', 'delete', 'insert', 'setValue'] as $m) {
             $qb->method($m)->willReturnSelf();
         }
+        $qb->method('func')->willReturn($this->createMock(\OCP\DB\QueryBuilder\IFunctionBuilder::class));
         $qb->method('createNamedParameter')->willReturn(':p');
         $qb->method('executeQuery')->willReturn($result);
         $qb->method('executeStatement')->willReturnCallback(function () use (&$calls, $failOnStatement) {
@@ -240,7 +259,22 @@ class BackupServiceTest extends TestCase {
         $factory->method('get')->willReturn($appData);
         $time = $this->createMock(ITimeFactory::class);
         $time->method('getTime')->willReturn(1790000000);
-        return new BackupService($db, $factory, $this->createMock(IAppManager::class), $time, $logger ?? $this->createMock(LoggerInterface::class), l10n: SourceL10n::fromAppLanguage('de'));
+        return new BackupService($db, $factory, $this->createMock(IAppManager::class), $time, $logger ?? $this->createMock(LoggerInterface::class), l10n: SourceL10n::fromAppLanguage('de'), mollieKeys: $mollieKeys);
+    }
+
+    public function testARestoreForgetsTheMollieKeysOfAllClubs(): void {
+        // afterwards the same club id can be a different club, whose payments must not go to the old account
+        $forgotten = [];
+        $keys = $this->createMock(MollieKeyService::class);
+        $keys->method('forget')->willReturnCallback(function (int $clubId) use (&$forgotten): bool {
+            $forgotten[] = $clubId;
+            return true;
+        });
+        $service = $this->serviceWithFailingWrite(null, $db, null, $keys, [['id' => 1], ['id' => '4']]);
+
+        $service->restore(BackupService::parse($this->backupFile()));
+
+        $this->assertSame([1, 4], $forgotten);
     }
 
     public function testRestoreCommitsInOneTransactionAndWritesASafetyBackupFirst(): void {

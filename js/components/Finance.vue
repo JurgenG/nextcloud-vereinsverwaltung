@@ -9,11 +9,11 @@
     <div class="stats-section">
       <div class="stat-card">
         <div class="stat-label">{{ t('verein', 'Total outstanding') }}</div>
-        <div class="stat-value">{{ formatMoney(totalOutstanding) }}</div>
+        <div class="stat-value">{{ formatMoney(totals.outstanding) }}</div>
       </div>
       <div class="stat-card">
         <div class="stat-label">{{ t('verein', 'Paid') }}</div>
-        <div class="stat-value">{{ formatMoney(totalPaid) }}</div>
+        <div class="stat-value">{{ formatMoney(totals.paid) }}</div>
       </div>
       <div class="stat-card">
         <div class="stat-label">{{ t('verein', 'Number of fees') }}</div>
@@ -24,6 +24,7 @@
     <div v-if="canWriteFinance" class="tools">
       <FeeRun @done="fetchFees" />
       <Dunning @done="fetchFees" />
+      <PaymentLinks v-if="loaded" :fees="fees" @done="fetchFees" />
     </div>
 
     <!-- Add a single fee: opened from the list header -->
@@ -170,6 +171,7 @@ import { showSuccess, showError } from '@nextcloud/dialogs'
 import { extractErrorMessage } from '../errorMessage'
 import { t } from '@nextcloud/l10n'
 import { formatMoney, formatDate } from '../format'
+import { feeTotals } from '../feeTotals'
 import NcActionButton from '@nextcloud/vue/components/NcActionButton'
 import NcActions from '@nextcloud/vue/components/NcActions'
 import NcButton from '@nextcloud/vue/components/NcButton'
@@ -178,19 +180,21 @@ import NcSelect from '@nextcloud/vue/components/NcSelect'
 import ExportButtons from './ExportButtons.vue'
 import FeeRun from './FeeRun.vue'
 import Dunning, { DUNNING_LEVELS } from './Dunning.vue'
+import PaymentLinks from './PaymentLinks.vue'
 import { can } from '../store/club'
 import axios from '@nextcloud/axios'
 import { absoluteUrl as generateUrl } from '../absoluteUrl'
 
 export default {
   name: 'Finance',
-  components: { NcActionButton, NcActions, NcButton, NcTextField, NcSelect, ExportButtons, FeeRun, Dunning },
+  components: { NcActionButton, NcActions, NcButton, NcTextField, NcSelect, ExportButtons, FeeRun, Dunning, PaymentLinks },
   setup() {
     const canWriteFinance = computed(() => can('verein.finance.write'))
     const fees = ref([])
     const members = ref([])
     const loading = ref(false)
     const editingId = ref(null)
+    const loaded = ref(false)
 
     // backend (ValidationService::validateFeeStatus) only accepts these 5 values ('collecting' is set by the SEPA export)
     const statusOptions = [
@@ -230,6 +234,7 @@ export default {
       try {
         const response = await api.get('finance')
         fees.value = response.data.fees || []
+        loaded.value = true
       } catch (error) {
         console.error('Error fetching fees:', error)
         showError(extractErrorMessage(error, t('verein', 'Error loading the fees')))
@@ -277,6 +282,11 @@ export default {
       } catch (error) {
         console.error('Error updating fee:', error)
         showError(extractErrorMessage(error, t('verein', 'Error updating the fee')))
+        if (error.response?.status === 412) {
+          // changed in the meantime: show what it is now
+          editingId.value = null
+          await fetchFees()
+        }
       } finally {
         loading.value = false
       }
@@ -323,23 +333,14 @@ export default {
       })
     })
 
-    const totalOutstanding = computed(() => {
-      return fees.value
-        .filter(f => f.status !== 'paid')
-        .reduce((sum, f) => sum + (f.amount || 0), 0)
-    })
-
-    const totalPaid = computed(() => {
-      return fees.value
-        .filter(f => f.status === 'paid')
-        .reduce((sum, f) => sum + (f.amount || 0), 0)
-    })
+    const totals = computed(() => feeTotals(fees.value))
 
     // Export is handled by <ExportButtons /> now
 
     return {
       t,
       canWriteFinance,
+      loaded,
       showForm,
       formSection,
       openForm,
@@ -352,8 +353,7 @@ export default {
       formData,
       editData,
       statusOptions,
-      totalOutstanding,
-      totalPaid,
+      totals,
       addFee,
       startEdit,
       saveEdit,
