@@ -23,23 +23,9 @@ Alle wichtigen Änderungen dieser App. Das Format folgt [Keep a Changelog](https
 - Die Vorschau vor dem Zurückspielen einer Sicherung zählt die vorhandenen Daten, statt sie (samt Fotos) komplett zu laden.
 
 ### 🐛 Behoben
-- **Altes Beitragsformular überschreibt keine Zahlung mehr:** Wurde ein Beitrag bezahlt oder per SEPA exportiert, während jemand sein Formular offen hatte, setzte das Speichern ihn wieder auf „unbezahlt“, und er konnte ein zweites Mal eingezogen werden. Jetzt erscheint ein Hinweis, und die Liste zeigt den aktuellen Stand.
-- **Stornierte Beiträge zählen nicht mehr als ausstehend:** „Gesamt ausstehend“ im Reiter „Finanzen“ enthielt auch stornierte Beiträge.
-- **Mitglieder anlegen, entfernen und anonymisieren ganz oder gar nicht:** Ein Fehler mittendrin (z. B. eine nicht mehr vorhandene zahlende Person) konnte Personen ohne Mitgliedschaft oder halb entfernte Daten zurücklassen. Jetzt wird dann alles zurückgenommen.
-- **Verein löschen ganz oder gar nicht:** Ein Datenbankfehler mittendrin konnte einen Verein ohne Beiträge und Einstellungen zurücklassen.
-- **Übernommene Personen stehen im Protokoll:** Wurde eine Person aus einem anderen Verein hinzugefügt, fehlte der Eintrag, wer das getan hat.
-- **„Bezahlt am“ auch bei Zahlungen von Hand:** Wird ein Beitrag im Formular auf „bezahlt“ gestellt, steht jetzt das Datum dabei; wird er wieder geöffnet, verschwindet es.
-- **Große Sicherungen hochladen:** Eine Sicherung mit einigen hundert Mitgliederfotos war größer als die erlaubten 20 MB und ließ sich nicht wieder hochladen. Jetzt sind 100 MB möglich; bei noch größeren Dateien nennt die Meldung den `occ`-Befehl.
-- **Beiträge im Einzug fehlen nicht mehr in der Statistik:** Nach einem SEPA-Export standen sie weder unter offen noch bezahlt oder überfällig. Jetzt gibt es dafür eine eigene Kachel und einen eigenen Balken.
-- **Keine doppelten Mahnungen bei gleichzeitigen Mahnläufen:** Starteten zwei Personen den Mahnlauf im selben Moment, bekam jedes Mitglied zwei Schreiben.
-- **Gruppen zählen überall gleich:** Wer eine Gruppe zu einem späteren Tag verlässt, fehlte sofort in der Gruppenliste, war für die Abteilungsleitung aber noch sichtbar. Jetzt zählt der letzte Tag überall mit.
-- **Geburtstage und Jubiläen im Dashboard kurz nach Mitternacht:** Die Liste begann in den ersten ein bis zwei Stunden des Tages noch mit dem Vortag.
-- **„Bezahlt am“ zeigt den richtigen Tag:** Zahlungen kurz nach Mitternacht standen mit dem Vortag in der Liste (gespeichert wurde die UTC-Zeit).
-- **Alter und Mitgliedsjahre kurz nach Mitternacht:** Am Geburtstag stand in den ersten ein bis zwei Stunden noch das alte Alter in der Mitgliederliste.
-
-### 🐛 Behoben
 - **Ein Zahlungslink hält die anderen nicht mehr auf:** Gab Mollie zu einem Link dauerhaft keine brauchbare Antwort, prüfte der Hintergrundjob immer wieder nur diesen, und Zahlungen aller Vereine blieben unverbucht.
 - **Online-Zahlungen stehen mit dem richtigen Tag in der Liste:** Zahlungen kurz nach Mitternacht erschienen mit dem Vortag (gespeichert wurde die UTC-Zeit).
+- **Ein Zahlungslink hält die anderen nicht mehr auf:** Gab Mollie zu einem Link dauerhaft keine brauchbare Antwort, prüfte der Hintergrundjob immer wieder nur diesen, und Zahlungen aller Vereine blieben unverbucht.
 
 ### 🔒 Sicherheit
 - **Mitglied mit verknüpftem Konto entfernen nur mit „Rollen verwalten“:** Wer nur Mitglieder verwalten darf, konnte ein Mitglied mit verknüpftem Nextcloud-Konto aus dem Verein entfernen und ihm so die Rechte aus seiner Mitgliedschaft nehmen, obwohl Austrittsdatum und Deaktivieren dafür schon „Rollen verwalten“ verlangen. Entfernen verlangt jetzt dasselbe Recht.
