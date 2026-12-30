@@ -33,6 +33,15 @@
           <small class="hint">{{ t('verein', 'Empty: the earliest possible date. Set a date if you announce the collection in advance – the file then uses the same date.') }}</small>
         </label>
 
+        <label class="date-field">
+          <span>{{ t('verein', 'File format') }}</span>
+          <select v-model="format" class="form-input" @change="rememberFormat">
+            <option value="pain.008.001.02">pain.008.001.02</option>
+            <option value="pain.008.001.08">pain.008.001.08</option>
+          </select>
+          <small class="hint">{{ t('verein', 'pain.008.001.02 is accepted by all banks today. Switch to pain.008.001.08 when your bank asks for it; ask your bank which of the two it takes.') }}</small>
+        </label>
+
         <div v-if="selectedAccount" class="creditor-info">
           <p><strong>{{ t('verein', 'Creditor:') }}</strong> {{ clubName }}</p>
           <p><strong>IBAN:</strong> {{ selectedAccount.iban }}</p>
@@ -79,6 +88,7 @@
                   <NcButton variant="primary" :disabled="marking" @click="closeCollection(c, true)">{{ t('verein', 'Mark as paid') }}</NcButton>
                   <NcButton variant="tertiary" :disabled="marking" @click="closeCollection(c, false)">{{ t('verein', 'Set to unpaid again') }}</NcButton>
                 </template>
+                <NcButton v-if="bookkeepingEndpoint && c.bookings && c.bookings.length" variant="tertiary" @click="handoverRun = c">{{ t('verein', 'Hand over to Vereinsbuchhaltung') }}</NcButton>
               </td>
             </tr>
           </tbody>
@@ -196,6 +206,7 @@
         </table>
       </div>
     </div>
+    <BookkeepingHandover :run="handoverRun" :endpoint="bookkeepingEndpoint" @close="handoverRun = null" />
   </div>
 </template>
 
@@ -208,13 +219,14 @@ import { api } from '../api'
 import { confirmAction } from '../confirm'
 import NcButton from '@nextcloud/vue/components/NcButton'
 import NcSelect from '@nextcloud/vue/components/NcSelect'
+import BookkeepingHandover, { bookkeepingEndpoint } from './BookkeepingHandover.vue'
 import { t, n } from '@nextcloud/l10n'
 import { formatMoney, formatDate } from '../format'
 import { clubState, currentClub } from '../store/club'
 
 export default {
   name: 'SepaExport',
-  components: { NcButton, NcSelect },
+  components: { NcButton, NcSelect, BookkeepingHandover },
   data() {
     return {
       accountId: null,
@@ -222,6 +234,9 @@ export default {
       collections: [],
       marking: false,
       collectionDate: '',
+      format: window.localStorage?.getItem('verein.sepaFormat') === 'pain.008.001.08' ? 'pain.008.001.08' : 'pain.008.001.02',
+      handoverRun: null,
+      bookkeepingEndpoint: '',
       noticeBusy: false,
       noticeResult: null
     }
@@ -267,6 +282,8 @@ export default {
     // Default account comes first (see ClubAccountMapper::findByClub)
     this.accountId = this.accounts[0]?.id ?? null
     this.loadCollections()
+    // only offered when the club bookkeeping app is installed and has the interface for proposals (#91)
+    bookkeepingEndpoint().then((endpoint) => { this.bookkeepingEndpoint = endpoint || '' })
   },
   methods: {
     t,
@@ -365,11 +382,18 @@ export default {
         this.marking = false
       }
     },
+    rememberFormat() {
+      try {
+        window.localStorage.setItem('verein.sepaFormat', this.format)
+      } catch (e) {
+        // no storage: the choice just is not remembered
+      }
+    },
     async generateSepa() {
       try {
         const response = await axios.post(
           generateUrl('/apps/verein/sepa/export'),
-          this.requestParams(),
+          { ...this.requestParams(), format: this.format },
           { responseType: 'blob' }
         )
 
