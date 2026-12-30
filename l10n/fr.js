@@ -1271,7 +1271,9 @@ OC.L10N.register(
         "Your account needs the bookkeeper role in Vereinsbuchhaltung.": "Votre compte a besoin du rôle de comptable dans Vereinsbuchhaltung.",
         "pain.008.001.02 is accepted by all banks today. Switch to pain.008.001.08 when your bank asks for it; ask your bank which of the two it takes.": "pain.008.001.02 est accepté aujourd’hui par toutes les banques. Passez à pain.008.001.08 lorsque votre banque le demande ; demandez à votre banque lequel des deux elle accepte.",
         "{fee}, direct debit of {date}": "{fee}, domiciliation du {date}",
-        "– choose later –": "– choisir plus tard –"
+        "– choose later –": "– choisir plus tard –",
+        "The fee was changed in the meantime. Please check it and try again.": "La cotisation a été modifiée entre-temps. Veuillez la vérifier et réessayer.",
+        "The file is too large to upload. An administrator can restore it on the server with “occ verein:backup:restore” and the path of the file.": "Le fichier est trop volumineux pour être téléversé. Un administrateur peut le restaurer sur le serveur avec « occ verein:backup:restore » et le chemin du fichier."
     },
     "nplurals=2; plural=(n > 1);"
 );

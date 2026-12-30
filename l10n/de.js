@@ -1270,7 +1270,9 @@ OC.L10N.register(
         "Your account has no role in Vereinsbuchhaltung. Ask the administrator there to give it the bookkeeper role.": "Dein Konto hat keine Rolle in der Vereinsbuchhaltung. Bitte die Administration dort, ihm die Rolle Buchhalter zu geben.",
         "Your account needs the bookkeeper role in Vereinsbuchhaltung.": "Dein Konto braucht die Rolle Buchhalter in der Vereinsbuchhaltung.",
         "{fee}, direct debit of {date}": "{fee}, Lastschrift vom {date}",
-        "– choose later –": "– später wählen –"
+        "– choose later –": "– später wählen –",
+        "The fee was changed in the meantime. Please check it and try again.": "Der Beitrag wurde inzwischen geändert. Bitte prüfen und erneut versuchen.",
+        "The file is too large to upload. An administrator can restore it on the server with “occ verein:backup:restore” and the path of the file.": "Die Datei ist zu groß zum Hochladen. Ein Administrator kann sie auf dem Server mit „occ verein:backup:restore“ und dem Pfad der Datei wiederherstellen."
     },
     "nplurals=2; plural=(n != 1);"
 );
