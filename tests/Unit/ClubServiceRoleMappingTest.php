@@ -110,4 +110,18 @@ class ClubServiceRoleMappingTest extends TestCase {
         ));
         $this->service($this->club('{"admin":2}'), $audit)->setRoleMapping(1, ['admin' => '2', 'member' => '2']);
     }
+
+    public function testAClubWithADonationInProgressCannotBeDeleted(): void {
+        $clubs = $this->createMock(ClubMapper::class);
+        $clubs->method('find')->willReturn($this->club(null));
+        $clubs->expects($this->never())->method('delete');
+        $donations = $this->createMock(\OCA\Verein\Db\DonationMapper::class);
+        $donations->method('hasOpen')->willReturn(true);
+        $service = new ClubService($clubs, $this->createMock(ClubAccountMapper::class), $this->createMock(MembershipMapper::class),
+            $this->createMock(UserRoleMapper::class), $this->createMock(RoleService::class), new ValidationService(),
+            $this->createMock(RoleMapper::class), $this->createMock(FeeRateMapper::class), donations: $donations);
+
+        $this->expectException(\OCA\Verein\Exception\ValidationException::class);
+        $service->delete(1);
+    }
 }

@@ -70,6 +70,7 @@ const TYPES = {
   membership: t('verein', 'Membership'),
   fee: t('verein', 'Fee'),
   fee_run: t('verein', 'Annual fee run'),
+  donation: t('verein', 'Donation'),
   fee_rate: t('verein', 'Fee category'),
   club_group: t('verein', 'Group'),
   club_group_member: t('verein', 'Group membership'),
@@ -94,8 +95,10 @@ const ACTIONS = {
   sepa_notice: t('verein', 'advance notice of the direct debit sent'),
   payment_link: t('verein', 'payment links sent by email'),
   link_withdrawn: t('verein', 'payment link withdrawn'),
+  donation_discarded: t('verein', 'unpaid donation discarded'),
   links_discarded: t('verein', 'payment links discarded'),
   payment_received: t('verein', 'paid online'),
+  renew: t('verein', 'renewed by the member'),
   payment_unexpected: t('verein', 'online payment not booked, the fee had changed'),
   payment_resolved: t('verein', 'unexpected online payment dealt with'),
   welcome_mail: t('verein', 'membership confirmation sent'),
@@ -124,7 +127,7 @@ const FIELDS = {
   roleId: t('verein', 'Role'), documentsPath: t('verein', 'Team folder'), calendarGroups: t('verein', 'Calendar groups'), addressBookGroups: t('verein', 'Address book groups'), addressBookFields: t('verein', 'Address book fields'), paidDate: t('verein', 'Paid on'),
   roleMapping: t('verein', 'Automatic permissions'),
   paymentId: t('verein', 'Payment'),
-  mollieKey: t('verein', 'Mollie API key')
+  mollieKey: t('verein', 'Mollie API key'), donationsEnabled: t('verein', 'Donations')
 }
 const DATE_FIELDS = ['joinDate', 'leaveDate', 'dueDate', 'paidDate', 'birthDate', 'mandateDate']
 

@@ -26,12 +26,13 @@ class MollieKeyService {
         private MollieClient $mollie,
         private PaymentLinkMapper $links,
         private ?AuditLogService $auditLog = null,
-        ?IL10N $l10n = null
+        ?IL10N $l10n = null,
+        private ?\OCA\Verein\Db\DonationMapper $donations = null
     ) {
         $this->l = $l10n ?? new SourceL10n();
     }
 
-    /** @return array{configured: bool, mode: ?string, profile: ?string, activeLinks: int} what the club settings show, never the key */
+    /** @return array{configured: bool, mode: ?string, profile: ?string, activeLinks: int, openDonations: int} what the club settings show, never the key */
     public function status(int $clubId): array {
         $stored = $this->stored($clubId);
         return [
@@ -39,6 +40,7 @@ class MollieKeyService {
             'mode' => $this->mode($stored),
             'profile' => $stored['profile'] ?? null,
             'activeLinks' => count($this->links->findByStatusInClub('active', $clubId)),
+            'openDonations' => count($this->donations?->findOpenByClub($clubId) ?? []),
         ];
     }
 
@@ -49,7 +51,7 @@ class MollieKeyService {
     /**
      * Stores the key once Mollie has accepted it; on any failure the previous key stays.
      *
-     * @return array{configured: bool, mode: ?string, profile: ?string, activeLinks: int}
+     * @return array{configured: bool, mode: ?string, profile: ?string, activeLinks: int, openDonations: int}
      * @throws ValidationException if it is not an API key or Mollie rejects it
      * @throws DependencyMissingException if Mollie cannot be asked
      */
@@ -67,6 +69,7 @@ class MollieKeyService {
         if ($answer['status'] !== 200 || !is_string($profile['id'] ?? null) || !is_string($profile['name'] ?? null)) {
             throw $this->mollie->unavailable('HTTP ' . $answer['status']);
         }
+        $this->checkDonations($clubId);
         foreach ($this->links->findByStatusInClub('active', $clubId) as $link) {
             // with another account's key the payments of these links could no longer be seen
             if ($link->getProfileId() !== $profile['id'] || $link->getKeyMode() !== substr($key, 0, 4)) {
@@ -85,6 +88,7 @@ class MollieKeyService {
         if ($this->links->findByStatusInClub('active', $clubId) !== []) {
             throw $this->linksActive();
         }
+        $this->checkDonations($clubId);
         $before = $this->mode($this->stored($clubId));
         if ($this->forget($clubId)) {
             $this->auditLog?->record($clubId, 'club', $clubId, 'update', ['mollieKey' => ['old' => $before, 'new' => null]]);
@@ -94,6 +98,14 @@ class MollieKeyService {
     /** Removes the key without a log entry, for a club that is deleted or replaced by a backup. */
     public function forget(int $clubId): bool {
         return $this->credentials->delete('', $this->identifier($clubId)) > 0;
+    }
+
+    /** With another key nobody would learn whether it was paid. */
+    private function checkDonations(int $clubId): void {
+        // without a stored key (after restoring a backup) entering one is the way to find out
+        if ($this->keyFor($clubId) !== null && $this->donations?->hasOpen($clubId)) {
+            throw new ValidationException($this->l->t('A donation is still being paid. Please try again later, or use “Discard” (“Club” tab) if the API key no longer works.'));
+        }
     }
 
     private function linksActive(): ValidationException {

@@ -49,6 +49,12 @@ Alle Adressen liegen unter `/index.php/apps/verein`. Anfragen brauchen eine ange
 | DELETE | `/clubs/{clubId}/mollie` | `verein.club.manage` |
 | POST | `/clubs/{clubId}/mollie/discard-links` | `verein.club.manage` |
 
+## Donation
+
+| Methode | Pfad | Erforderliches Recht |
+|---|---|---|
+| GET | `/donations` | `verein.finance.read` |
+
 ## Online-Zahlung: Zahlungslinks
 
 | Methode | Pfad | Erforderliches Recht |
@@ -65,6 +71,16 @@ Alle Adressen liegen unter `/index.php/apps/verein`. Anfragen brauchen eine ange
 |---|---|---|
 | GET | `/me` | angemeldet (nur eigene Daten) |
 | GET | `/me/export` | angemeldet (nur eigene Daten) |
+
+## MePayment
+
+| Methode | Pfad | Erforderliches Recht |
+|---|---|---|
+| GET | `/me/payments` | angemeldet (nur eigene Daten) |
+| POST | `/me/payments/fees/{feeId}` | angemeldet (nur eigene Daten) |
+| POST | `/me/payments/renew` | angemeldet (nur eigene Daten) |
+| POST | `/me/payments/donate` | angemeldet (nur eigene Daten) |
+| POST | `/me/payments/check` | angemeldet (nur eigene Daten) |
 
 ## Mitglieder
 

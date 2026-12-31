@@ -282,4 +282,23 @@ class SelfServiceServiceTest extends TestCase {
 
         $this->assertSame([[3], [3, 4]], $asked);
     }
+
+    public function testDonationsArePartOfTheDataAndFollowTheFees(): void {
+        $donation = fn (int $club) => (function () use ($club) {
+            $d = new \OCA\Verein\Db\Donation();
+            $d->setClubId($club);
+            $d->setAmountCents(2500);
+            $d->setPaidAt('2026-12-25 00:30:00');
+            return $d;
+        })();
+        $donations = $this->createMock(\OCA\Verein\Db\DonationMapper::class);
+        $donations->method('findPaidByMember')->with(5)->willReturn([$donation(1), $donation(2)]);
+        $service = new SelfServiceService($this->members, $this->memberships, $this->clubs, $this->fees, SourceL10n::fromAppLanguage('de'), donations: $donations);
+        $this->members->method('find')->willReturn($this->person());
+        $this->memberships->method('findByMember')->willReturn([$this->membership(1, 'member')]);
+        $this->clubs->method('find')->willReturn($this->club(1, 'Verein'));
+
+        $this->assertSame([['club' => 'Verein', 'amount' => 25, 'paidDate' => '2026-12-25 00:30:00']], $service->forMemberId(5, 1)['donations']);
+        $this->assertArrayNotHasKey('donations', $service->forMemberId(5, 1, false));
+    }
 }

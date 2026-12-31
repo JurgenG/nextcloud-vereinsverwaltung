@@ -109,7 +109,8 @@ Runtime dependency: TCPDF (`composer install --no-dev`) is only needed for the P
    is one transaction with the club locked: its fees move to status `collecting` ("im Einzug") and a `verein_sepa_runs` row
    records the file, so a second export cannot contain them again; the treasurer later closes the run as paid or back to open
    (`closeCollection()`, only fees still `collecting` and not part of a newer run). Dunning ignores `collecting` fees. `SepaServiceTest` validates the file against the official XSD (downloaded in CI, not committed) - keep it passing. The preview and `POST /sepa/booking-summary` show what a collection is made up of (per date, type, category; never names).
-6. **Self-service is read-only** on purpose (a member changing their own IBAN would be a SEPA fraud risk).
+6. **Self-service is read-only** on purpose (a member changing their own IBAN would be a SEPA fraud risk). The one exception is
+   paying (`MemberPaymentService`): own unpaid fees, renewing for at most one period ahead, donations. It never touches personal or bank data.
 7. **Entity dirty tracking:** `Entity::setX()` does nothing if the value equals the current one, so a NOT NULL
    column that keeps its PHP default is omitted from INSERT - give such columns a DB default (see the
    `email` migration) or make the property default `null` (see `FeeRate::$amount`: a 0.00 fee-free category
@@ -219,7 +220,8 @@ Runtime dependency: TCPDF (`composer install --no-dev`) is only needed for the P
     `l10n: SourceL10n::fromAppLanguage('de')` so they keep asserting the German texts. Messages go out in the requesting
     user's language; `occ` output stays English. Documents (PDF exports, dunning letters, the SEPA remittance text, a stored
     default fee description) use `L10n\DocumentL10n`: the instance language if `default_language`/`force_language` is set,
-    otherwise the creating user's - never Nextcloud's bare English fallback. `l10n/` must be deployed and is part of the
+    otherwise the creating user's - never Nextcloud's bare English fallback. A fee a member creates for themselves (renewing)
+    is written in the language of the club's last fee run (`DocumentL10n::forClub()`/`remember()`), not the member's. `l10n/` must be deployed and is part of the
     release archive.
 
 22. **Mollie key (`MollieKeyService`)**: one per club, set with `verein.club.manage`, never instance-wide and no fallback to another club's.

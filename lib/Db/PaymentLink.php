@@ -38,6 +38,8 @@ use OCP\AppFramework\Db\Entity;
  * @method void setCheckedAt(?string $checkedAt)
  * @method string|null getFailedAt()
  * @method void setFailedAt(?string $failedAt)
+ * @method string|null getExpiresAt()
+ * @method void setExpiresAt(?string $expiresAt)
  */
 class PaymentLink extends Entity {
     protected ?int $clubId = null;
@@ -54,6 +56,8 @@ class PaymentLink extends Entity {
     protected ?string $checkedAt = null;
     /** last failed, canceled or expired payment attempt */
     protected ?string $failedAt = null;
+    /** UTC; only links a member started: afterwards the fee can be collected another way again */
+    protected ?string $expiresAt = null;
 
     public function __construct() {
         $this->addType('clubId', 'integer');

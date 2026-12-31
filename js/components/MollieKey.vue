@@ -20,10 +20,11 @@
         <NcButton v-if="status?.configured" type="button" variant="tertiary" :disabled="busy" @click="remove">{{ t('verein', 'Remove key') }}</NcButton>
       </div>
     </form>
-    <div v-if="status?.activeLinks > 0" class="links-box">
-      <p><strong>{{ t('verein', 'Active payment links: {count}', { count: status.activeLinks }) }}</strong></p>
-      <p class="hint">{{ t('verein', 'Use this if the links cannot be withdrawn, for example because the key was lost after restoring a backup or you want to switch to another Mollie account. The fees can then be collected another way (SEPA, by hand). Payments that arrive through a discarded link are no longer booked: check Mollie for them.') }}</p>
-      <NcButton type="button" variant="error" :disabled="busy" @click="discard">{{ t('verein', 'Discard payment links') }}</NcButton>
+    <div v-if="status?.activeLinks > 0 || status?.openDonations > 0" class="links-box">
+      <p v-if="status.activeLinks > 0"><strong>{{ t('verein', 'Active payment links: {count}', { count: status.activeLinks }) }}</strong></p>
+      <p v-if="status.openDonations > 0"><strong>{{ t('verein', 'Unpaid donations: {count}', { count: status.openDonations }) }}</strong> {{ t('verein', 'Unpaid donations are only dropped if the API key is missing or Mollie no longer accepts it.') }}</p>
+      <p v-if="status.activeLinks > 0" class="hint">{{ t('verein', 'Use this if the links cannot be withdrawn, for example because the key was lost after restoring a backup or you want to switch to another Mollie account. The fees can then be collected another way (SEPA, by hand). Payments that arrive through a discarded link are no longer booked: check Mollie for them.') }}</p>
+      <NcButton type="button" variant="error" :disabled="busy" @click="discard">{{ status.activeLinks > 0 ? t('verein', 'Discard payment links') : t('verein', 'Discard donations') }}</NcButton>
     </div>
   </div>
 </template>
@@ -69,14 +70,25 @@ export default {
     }
 
     const discard = async () => {
-      if (!(await confirmAction(t('verein', 'Discard payment links'), t('verein', 'Discard the active payment links of this club?') + ' ' + t('verein', 'Paid links are booked first, the others are archived at Mollie where that is still possible and then dropped here.'), { labelConfirm: t('verein', 'Discard'), severity: 'error' }))) return
+      const hasLinks = status.value.activeLinks > 0
+      const title = hasLinks ? t('verein', 'Discard payment links') : t('verein', 'Discard donations')
+      const text = [
+        hasLinks && t('verein', 'Discard the active payment links of this club?') + ' ' + t('verein', 'Paid links are booked first, the others are archived at Mollie where that is still possible and then dropped here.'),
+        status.value.openDonations > 0 && t('verein', 'Unpaid donations are only dropped if the API key is missing or Mollie no longer accepts it.'),
+      ].filter(Boolean).join(' ')
+      if (!(await confirmAction(title, text, { labelConfirm: t('verein', 'Discard'), severity: 'error' }))) return
       busy.value = true
       try {
         const data = (await api.post(`${url}/discard-links`, {})).data.data
         status.value = data.status
-        showSuccess(t('verein', 'Payment links discarded'))
+        if (hasLinks) showSuccess(t('verein', 'Payment links discarded'))
         if (data.stillPayable?.length) {
           showError(t('verein', '{count} of them could not be archived at Mollie, please do it there: {ids}', { count: data.stillPayable.length, ids: data.stillPayable.join(', ') }), { timeout: -1 })
+        }
+        if (data.droppedDonations?.length) {
+          showError(t('verein', 'Donations dropped, please check at Mollie whether they were paid: {ids}', { ids: data.droppedDonations.join(', ') }), { timeout: -1 })
+        } else if (data.status.openDonations > 0) {
+          showError(t('verein', 'A donation is still being paid. Please try again later.'))
         }
       } catch (error) {
         showError(extractErrorMessage(error, t('verein', 'Action failed')))

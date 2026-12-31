@@ -80,4 +80,12 @@ class ClubServiceMailSenderTest extends TestCase {
             'too long' => ['https://example.org/' . str_repeat('a', 500)],
         ];
     }
+
+    public function testDonationsAreOffUntilSwitchedOnAndKeptWhenNotSent(): void {
+        $service = $this->service();
+        $this->assertFalse($service->update(1, ['name' => 'Musterverein'])->jsonSerialize()['donationsEnabled']);
+        $this->assertTrue($service->update(1, ['name' => 'Musterverein', 'donationsEnabled' => 'true'])->jsonSerialize()['donationsEnabled']);
+        $this->assertTrue($service->update(1, ['name' => 'Musterverein'])->jsonSerialize()['donationsEnabled']);
+        $this->assertFalse($service->update(1, ['name' => 'Musterverein', 'donationsEnabled' => 'false'])->jsonSerialize()['donationsEnabled']);
+    }
 }

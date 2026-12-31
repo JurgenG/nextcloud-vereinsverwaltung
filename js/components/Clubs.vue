@@ -51,6 +51,9 @@
             {{ t('verein', 'Photos (only those released for the address book in the member form)') }}
           </NcCheckboxRadioSwitch>
         </div>
+        <NcCheckboxRadioSwitch class="wide" type="checkbox" :model-value="form.donationsEnabled" @update:model-value="form.donationsEnabled = $event">
+          {{ t('verein', 'Members can donate online under “My data” (needs a Mollie API key)') }}
+        </NcCheckboxRadioSwitch>
         <h4 class="wide">{{ t('verein', 'Emails from the club') }}</h4>
         <p class="wide hint">
           {{ t('verein', 'Reminder letters can be sent by email. They go out through the mail server the Nextcloud administrator has set up (Administration settings → Basic settings → Email server), from its sender address; here you set the name recipients see and the address their replies go to.') }}
@@ -304,7 +307,7 @@ export default {
     const busy = ref(false)
     const newClubName = ref('')
     const accountForm = reactive(emptyAccount())
-    const form = reactive({ name: '', street: '', postalCode: '', city: '', documentsPath: '', calendarGroups: '', addressBookGroups: '', addressBookAddress: false, addressBookBirthDate: false, addressBookPhoto: false, mailSenderName: '', mailReplyTo: '', mailLogoUrl: '', welcomeSubject: '', welcomeBody: '', offices: '' })
+    const form = reactive({ name: '', street: '', postalCode: '', city: '', documentsPath: '', calendarGroups: '', addressBookGroups: '', addressBookAddress: false, addressBookBirthDate: false, addressBookPhoto: false, donationsEnabled: false, mailSenderName: '', mailReplyTo: '', mailLogoUrl: '', welcomeSubject: '', welcomeBody: '', offices: '' })
 
     const club = computed(() => currentClub.value)
     const isAdmin = computed(() => clubState.isAdmin)
@@ -344,6 +347,7 @@ export default {
         postalCode: c?.postalCode || '',
         city: c?.city || '',
         documentsPath: c?.documentsPath || '',
+        donationsEnabled: !!c?.donationsEnabled,
         mailSenderName: c?.mailSenderName || '',
         mailReplyTo: c?.mailReplyTo || '',
         mailLogoUrl: c?.mailLogoUrl || '',

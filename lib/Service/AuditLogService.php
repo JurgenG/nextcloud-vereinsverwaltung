@@ -27,7 +27,7 @@ class AuditLogService {
      * types are kept for LONG_RETENTION_YEARS, everything else (clubs, bank accounts, fee
      * categories, fee runs, role definitions) only for SHORT_RETENTION_DAYS.
      */
-    public const LONG_RETENTION_TYPES = ['member', 'membership', 'fee', 'user_role'];
+    public const LONG_RETENTION_TYPES = ['member', 'membership', 'fee', 'donation', 'user_role'];
     public const LONG_RETENTION_YEARS = 10;
     public const SHORT_RETENTION_DAYS = 30;
 

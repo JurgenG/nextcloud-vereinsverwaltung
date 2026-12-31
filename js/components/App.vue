@@ -97,7 +97,8 @@ export default {
     AuditLog
   },
   setup() {
-    const activeTab = ref('dashboard')
+    // members come back here from the payment page
+    const activeTab = ref(new URLSearchParams(window.location.search).has('payment') ? 'me' : 'dashboard')
     const loadError = ref('')
 
     // 'Dokumente'/'Termine' deliberately deep-link into the official Files/Calendar

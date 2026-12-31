@@ -554,4 +554,56 @@ class PaymentLinkServiceTest extends TestCase {
         $this->assertSame([self::CLUB, 'fee', 10, 'payment_received'], array_slice($entry, 0, 4));
         $this->assertSame('tr_1', $entry[4]['paymentId']);
     }
+
+    public function testAMemberGetsALinkThatLeadsBackAndExpires(): void {
+        $url = $this->service->urlFor(self::CLUB, 10, 'https://cloud.example.org/apps/verein/');
+        $this->assertSame('https://paymentlink.example.org/pl_1', $url);
+        $this->assertSame('https://cloud.example.org/apps/verein/', $this->mollie['pl_1']['body']['redirectUrl']);
+        $this->assertGreaterThan(gmdate('Y-m-d H:i:s'), $this->links[1]->getExpiresAt());
+        $this->assertSame([], $this->mails);
+        $this->assertSame($url, $this->service->urlFor(self::CLUB, 10, 'https://cloud.example.org/apps/verein/'));
+        $this->assertCount(1, $this->mollie);
+    }
+
+    public function testAnExpiredLinkIsClosedSoTheFeeCanBeCollected(): void {
+        $this->service->urlFor(self::CLUB, 10, 'https://cloud.example.org/');
+        $this->links[1]->setExpiresAt('2026-01-01 00:00:00');
+        $this->service->reconcile();
+        $this->assertTrue($this->mollie['pl_1']['archived']);
+        $this->assertSame('closed', $this->links[1]->getStatus());
+        $this->assertSame('open', $this->fees[10]->getStatus());
+    }
+
+    public function testAnExpiredLinkThatWasPaidIsStillBooked(): void {
+        $this->service->urlFor(self::CLUB, 10, 'https://cloud.example.org/');
+        $this->links[1]->setExpiresAt('2026-01-01 00:00:00');
+        $this->pay('pl_1');
+        $this->service->reconcile();
+        $this->assertSame('paid', $this->fees[10]->getStatus());
+    }
+
+    public function testALinkAlsoSentByEmailNoLongerExpires(): void {
+        $this->service->urlFor(self::CLUB, 10, 'https://cloud.example.org/');
+        $this->service->send(self::CLUB, [10]);
+        $this->assertCount(1, $this->mollie);
+        $this->assertNull($this->links[1]->getExpiresAt());
+        // and paying it from "My data" does not bring the end back
+        $this->service->urlFor(self::CLUB, 10, 'https://cloud.example.org/');
+        $this->assertNull($this->links[1]->getExpiresAt());
+    }
+
+    public function testAFeeThatIsNotUnpaidGetsNoLink(): void {
+        $this->fees[10]->setStatus('collecting');
+        $this->expectException(ValidationException::class);
+        $this->service->urlFor(self::CLUB, 10, 'https://cloud.example.org/');
+    }
+
+    public function testCheckingSomeFeesLeavesTheOthersAlone(): void {
+        $this->fee(11, 1, 24.0);
+        $this->service->send(self::CLUB, [10, 11]);
+        $this->pay('pl_1');
+        $this->pay('pl_2');
+        $this->service->reconcile(self::CLUB, [11]);
+        $this->assertSame(['open', 'paid'], [$this->fees[10]->getStatus(), $this->fees[11]->getStatus()]);
+    }
 }

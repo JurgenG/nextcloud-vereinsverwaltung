@@ -36,7 +36,8 @@ class SelfServiceService {
         ?IL10N $l10n = null,
         private ?\OCA\Verein\Db\ClubGroupMemberMapper $groupPeriods = null,
         private ?\OCA\Verein\Db\ClubGroupMapper $groups = null,
-        private ?CustomFieldService $customFields = null
+        private ?CustomFieldService $customFields = null,
+        private ?\OCA\Verein\Db\DonationMapper $donations = null
     ) {
         $this->l = $l10n ?? new SourceL10n();
     }
@@ -68,7 +69,7 @@ class SelfServiceService {
         }
         $data = $this->buildExport($person, $person->getUserId(), $onlyClubId, $onlyFields);
         if (!$includeFees) {
-            unset($data['fees']);
+            unset($data['fees'], $data['donations']);
             $data['feesOmitted'] = true;
         }
         return $data;
@@ -177,6 +178,10 @@ class SelfServiceService {
             ],
             'memberships' => $memberships,
             'fees' => $fees,
+            'donations' => array_values(array_map(
+                fn ($d) => ['club' => $clubNames[$d->getClubId()] ?? '', 'amount' => $d->getAmountCents() / 100, 'paidDate' => $d->getPaidAt()],
+                array_filter($this->donations?->findPaidByMember($person->getId()) ?? [], fn ($d) => $onlyClubId === null || $d->getClubId() === $onlyClubId)
+            )),
         ];
     }
 }
