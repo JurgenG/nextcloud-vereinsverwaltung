@@ -4,12 +4,17 @@ Alle wichtigen Änderungen dieser App. Das Format folgt [Keep a Changelog](https
 
 ---
 
-## [1.32.0-beta.1] - 2026-12-31
+## [1.32.0] - 2026-12-31
 
 ### ✨ Neu
 - **Mitgliedschaft selbst verlängern:** Hat der Verein einen Mollie-Zugang, bezahlen Mitglieder ihre offenen Beiträge unter „Meine Daten“ online. Ist nichts offen, legt „Mitgliedschaft verlängern“ den nächsten Beitrag an; bei einer vorzeitigen Verlängerung erscheint vorher eine Warnung. Der Beitragslauf berechnet ihn nicht noch einmal.
 - **Spenden:** Schaltet der Verein es im Reiter „Verein“ ein, können Mitglieder unter „Meine Daten“ online spenden. Spenden stehen in einer eigenen Liste im Reiter „Finanzen“, nicht bei den Beiträgen.
 - **Unbezahlte Spenden verwerfen:** Fehlt der Mollie-Schlüssel oder wurde er bei Mollie widerrufen, verwirft „Zahlungslinks verwerfen“ auch Spenden, deren Stand sich nicht mehr abfragen lässt, und nennt ihre Mollie-Nummern. Sonst ließen sich Schlüssel und Verein nicht mehr entfernen.
+- **Selbst gestartete Zahlungen laufen nach einem Tag ab:** Ein Mitglied, das „Jetzt bezahlen“ anklickt und nicht fertig bezahlt, hält den Beitrag nicht dauerhaft aus dem SEPA-Einzug heraus. Ein Link, den der Vorstand per E-Mail schickt, läuft nicht ab. Eine Zahlung, die gerade läuft, geht beim Ablauf nicht verloren.
+
+### 🔄 Geändert
+- **„Meine Daten“ lädt schneller:** Die Berechnung der Verlängerung liest nur noch die Beiträge und die Mitgliedschaft der eigenen Person statt aller Beiträge des Vereins. Bei einem Verein mit über 40.000 Beiträgen sank die Ladezeit von etwa 2 Sekunden auf etwa 0,5 Sekunden.
+- **Beitragstext beim Verlängern in der Sprache des Vereins:** Der Text („Mitgliedsbeitrag 2027“) steht in der Sprache, in der zuletzt der Beitragslauf des Vereins gemacht wurde, nicht in der Sprache des Mitglieds, das verlängert. Ist auf dem Server eine Sprache festgelegt (`default_language`), gilt diese wie bisher.
 
 ---
 
