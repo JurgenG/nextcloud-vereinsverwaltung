@@ -81,12 +81,13 @@ class MollieKeyServiceTest extends TestCase {
         $links->method('findByStatusInClub')->willReturnCallback(fn (string $status, int $clubId) => $status === 'active' ? $this->activeLinks : []);
         $l10n = SourceL10n::fromAppLanguage('de');
         $donations = $this->createMock(\OCA\Verein\Db\DonationMapper::class);
+        $donations->method('findOpenByClub')->willReturnCallback(fn () => $this->openDonation ? [new \OCA\Verein\Db\Donation()] : []);
         $donations->method('hasOpen')->willReturnCallback(fn () => $this->openDonation);
         return new MollieKeyService($credentials, new MollieClient($clients, $logger, $l10n), $links, $audit, $l10n, $donations);
     }
 
     public function testWithoutAKeyNothingIsConfigured(): void {
-        $this->assertSame(['configured' => false, 'mode' => null, 'profile' => null, 'activeLinks' => 0], $this->service()->status(1));
+        $this->assertSame(['configured' => false, 'mode' => null, 'profile' => null, 'activeLinks' => 0, 'openDonations' => 0], $this->service()->status(1));
         $this->assertNull($this->service()->keyFor(1));
     }
 
@@ -97,6 +98,8 @@ class MollieKeyServiceTest extends TestCase {
         $this->activeLinks = [$link, clone $link];
 
         $this->assertSame(2, $this->service()->status(1)['activeLinks']);
+        $this->openDonation = true;
+        $this->assertSame(1, $this->service()->status(1)['openDonations']);
     }
 
     public function testAKeyIsCheckedWithMollieAndStoredForThisClubOnly(): void {
@@ -104,7 +107,7 @@ class MollieKeyServiceTest extends TestCase {
 
         $status = $service->save(1, '  ' . self::TEST_KEY . "\n");
 
-        $this->assertSame(['configured' => true, 'mode' => 'test', 'profile' => 'Musterverein', 'activeLinks' => 0], $status);
+        $this->assertSame(['configured' => true, 'mode' => 'test', 'profile' => 'Musterverein', 'activeLinks' => 0, 'openDonations' => 0], $status);
         $this->assertSame($status, $service->status(1));
         $this->assertSame(self::TEST_KEY, $service->keyFor(1));
         $this->assertNull($service->keyFor(2), 'no club may fall back on another one\'s key');

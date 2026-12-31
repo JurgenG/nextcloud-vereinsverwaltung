@@ -205,9 +205,10 @@ if ($mode === 'run') {
     $donation->setPaymentId('tr_ci');
     $donation->setCreatedAt(gmdate('Y-m-d H:i:s'));
     $donation = $donations->insert($donation);
-    check($donations->hasOpen($clubId) && $donations->findPaidByClub($clubId) === [], 'donation not paid yet');
+    check($donations->hasOpen($clubId) && !$donations->hasOpen($clubId + 1) && $donations->findPaidByClub($clubId) === [], 'donation not paid yet');
     check($donations->markPaid($donation->getId(), '2026-12-25 00:30:00') && !$donations->markPaid($donation->getId(), '2026-12-26 00:30:00'), 'donation marked as paid once');
     check($donations->findPaidByMember($payer->getId())[0]->getPaidAt() === '2026-12-25 00:30:00' && !$donations->hasOpen($clubId), 'paid donation found');
+    check(!$donations->deleteOpen($donation->getId()) && count($donations->findPaidByClub($clubId)) === 1, 'a paid donation is never discarded');
     $donations->delete($donation);
     svc(MemberService::class)->remove($clubId, $payer->getId());
 

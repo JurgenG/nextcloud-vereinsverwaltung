@@ -42,12 +42,21 @@ class DonationMapper extends QBMapper {
     }
 
     public function hasOpen(int $clubId): bool {
-        foreach ($this->findOpen() as $donation) {
-            if ($donation->getClubId() === $clubId) {
-                return true;
-            }
-        }
-        return false;
+        return $this->findOpenByClub($clubId) !== [];
+    }
+
+    /** @return Donation[] donations not paid yet */
+    public function findOpenByClub(int $clubId): array {
+        return array_values(array_filter($this->findOpen(), fn (Donation $d) => $d->getClubId() === $clubId));
+    }
+
+    /** @return bool false if it was paid (or removed) in the meantime */
+    public function deleteOpen(int $id): bool {
+        $qb = $this->db->getQueryBuilder();
+        return $qb->delete($this->getTableName())
+            ->where($qb->expr()->eq('id', $qb->createNamedParameter($id, IQueryBuilder::PARAM_INT)))
+            ->andWhere($qb->expr()->isNull('paid_at'))
+            ->executeStatement() === 1;
     }
 
     /** @return bool false if it was marked as paid already */

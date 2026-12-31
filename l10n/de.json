@@ -1384,7 +1384,13 @@
         "You have no unpaid fees.": "Du hast keine offenen Beiträge.",
         "renewed by the member": "vom Mitglied verlängert",
         "{fee}: {amount}": "{fee}: {amount}",
-        "{fee}: {amount}, due on {date}": "{fee}: {amount}, fällig am {date}"
+        "{fee}: {amount}, due on {date}": "{fee}: {amount}, fällig am {date}",
+        "A donation is still being paid. Please try again later, or use “Discard” (“Club” tab) if the API key no longer works.": "Eine Spende wird gerade noch bezahlt. Bitte später erneut versuchen oder, falls der API-Schlüssel nicht mehr funktioniert, „Verwerfen“ nutzen (Reiter „Verein“).",
+        "Unpaid donations are only dropped if the API key is missing or Mollie no longer accepts it.": "Unbezahlte Spenden werden nur verworfen, wenn der API-Schlüssel fehlt oder Mollie ihn nicht mehr akzeptiert.",
+        "Donations dropped, please check at Mollie whether they were paid: {ids}": "Spenden verworfen, bitte bei Mollie nachsehen, ob sie bezahlt wurden: {ids}",
+        "Unpaid donations: {count}": "Unbezahlte Spenden: {count}",
+        "Discard donations": "Spenden verwerfen",
+        "unpaid donation discarded": "unbezahlte Spende verworfen"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);"
 }

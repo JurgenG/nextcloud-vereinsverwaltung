@@ -99,6 +99,37 @@ class DonationService {
         }
     }
 
+    /**
+     * Drops the club's unpaid donations Mollie can no longer be asked about: the key is gone or was revoked. They would
+     * block replacing the key and deleting the club forever. With a working key they settle by themselves, so they stay.
+     *
+     * @return string[] Mollie's payment ids of the dropped donations, they may have been paid after all
+     */
+    public function discardOpen(int $clubId): array {
+        $key = $this->keys->keyFor($clubId);
+        $dropped = [];
+        foreach ($this->donations->findOpenByClub($clubId) as $donation) {
+            try {
+                if ($key !== null) {
+                    $this->check($donation, $key);
+                    continue;
+                }
+            } catch (DependencyMissingException) {
+                continue; // an outage passes
+            } catch (ValidationException) {
+                // Mollie rejects the key: dropped below
+            }
+            if ($this->donations->deleteOpen($donation->getId())) {
+                $dropped[] = $donation->getPaymentId();
+                $this->auditLog?->record($clubId, 'donation', $donation->getId(), 'donation_discarded', [
+                    'paymentId' => $donation->getPaymentId(),
+                    'amount' => $donation->getAmountCents() / 100,
+                ]);
+            }
+        }
+        return $dropped;
+    }
+
     /** @return array<int, array{id: int, name: string, amount: float, paidAt: string}> the paid donations, newest first */
     public function paidInClub(int $clubId): array {
         $rows = $this->donations->findPaidByClub($clubId);

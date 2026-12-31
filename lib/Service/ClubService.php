@@ -157,7 +157,7 @@ class ClubService {
             throw new ValidationException($this->l->t('There are active payment links. Withdraw them first (“Finances” tab), or discard them (“Club” tab) if that is not possible.'));
         }
         if ($this->donations?->hasOpen($id)) {
-            throw new ValidationException($this->l->t('A donation is still being paid. Please try again later.'));
+            throw new ValidationException($this->l->t('A donation is still being paid. Please try again later, or use “Discard” (“Club” tab) if the API key no longer works.'));
         }
         $this->paymentLinks?->deleteByClub($id);
         $this->donations?->deleteByClub($id);

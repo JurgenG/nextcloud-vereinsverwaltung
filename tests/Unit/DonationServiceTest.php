@@ -27,6 +27,8 @@ class DonationServiceTest extends TestCase {
     private array $answer;
     private ?array $sent = null;
     private bool $down = false;
+    private bool $rejected = false;
+    private ?string $key = 'test_key';
     /** @var array<int, array> */
     private array $audit = [];
     private Club $club;
@@ -46,6 +48,11 @@ class DonationServiceTest extends TestCase {
             return $this->rows[$d->getId()] = $d;
         });
         $mapper->method('findOpen')->willReturnCallback(fn () => array_values(array_filter($this->rows, fn ($d) => $d->getPaidAt() === null)));
+        $mapper->method('findOpenByClub')->willReturnCallback(fn (int $clubId) => array_values(array_filter($this->rows, fn ($d) => $d->getPaidAt() === null && $d->getClubId() === $clubId)));
+        $mapper->method('deleteOpen')->willReturnCallback(function (int $id): bool {
+            unset($this->rows[$id]);
+            return true;
+        });
         $mapper->method('markPaid')->willReturnCallback(function (int $id, string $at): bool {
             $was = $this->rows[$id]->getPaidAt();
             $this->rows[$id]->setPaidAt($at);
@@ -56,12 +63,15 @@ class DonationServiceTest extends TestCase {
             return $d;
         });
         $keys = $this->createMock(MollieKeyService::class);
-        $keys->method('keyFor')->willReturn('test_key');
+        $keys->method('keyFor')->willReturnCallback(fn () => $this->key);
         $client = $this->createMock(MollieClient::class);
         $client->method('unavailable')->willReturn(new DependencyMissingException('down'));
         $client->method('request')->willReturnCallback(function (string $key, string $method, string $path, ?array $body = null): array {
             if ($this->down) {
                 throw new DependencyMissingException('down');
+            }
+            if ($this->rejected) {
+                throw new ValidationException('rejected');
             }
             $this->sent = $body ?? $this->sent;
             return $this->answer;
@@ -152,5 +162,33 @@ class DonationServiceTest extends TestCase {
         $this->service->reconcile();
         $this->assertCount(1, $this->rows);
         $this->assertNull($this->rows[1]->getPaidAt());
+    }
+
+    /** Otherwise neither the key could be replaced nor the club be deleted, ever. */
+    public function testDonationsMollieCannotBeAskedAboutAreDropped(): void {
+        foreach (['revoked key' => fn () => $this->rejected = true, 'no key' => fn () => $this->key = null] as $case => $lose) {
+            [$this->rows, $this->audit, $this->rejected, $this->key] = [[], [], false, 'test_key'];
+            $this->answer = ['status' => 201, 'data' => ['id' => 'tr_1', '_links' => ['checkout' => ['href' => 'https://pay.example.org/tr_1']]]];
+            $this->service->start(1, 5, 25.0, 'https://cloud.example.org/');
+            $lose();
+            $this->assertSame([], $this->service->discardOpen(2), 'another club');
+            $this->assertCount(1, $this->rows, $case);
+            $this->assertSame(['tr_1'], $this->service->discardOpen(1), $case);
+            $this->assertSame([], $this->rows, $case);
+            $this->assertSame([[1, 'donation', 1, 'donation_discarded', ['paymentId' => 'tr_1', 'amount' => 25]]], $this->audit, $case);
+        }
+    }
+
+    public function testDiscardingKeepsWhatMollieStillAnswersFor(): void {
+        $this->service->start(1, 5, 25.0, 'https://cloud.example.org/');
+        $this->down = true;
+        $this->assertSame([], $this->service->discardOpen(1), 'an outage passes');
+        $this->down = false;
+        $this->answer('open');
+        $this->assertSame([], $this->service->discardOpen(1), 'can still be paid');
+        $this->assertCount(1, $this->rows);
+        $this->answer('paid');
+        $this->assertSame([], $this->service->discardOpen(1));
+        $this->assertSame('2026-12-25 00:30:00', $this->rows[1]->getPaidAt(), 'booked, not dropped');
     }
 }

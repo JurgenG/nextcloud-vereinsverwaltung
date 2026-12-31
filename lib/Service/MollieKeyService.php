@@ -32,7 +32,7 @@ class MollieKeyService {
         $this->l = $l10n ?? new SourceL10n();
     }
 
-    /** @return array{configured: bool, mode: ?string, profile: ?string, activeLinks: int} what the club settings show, never the key */
+    /** @return array{configured: bool, mode: ?string, profile: ?string, activeLinks: int, openDonations: int} what the club settings show, never the key */
     public function status(int $clubId): array {
         $stored = $this->stored($clubId);
         return [
@@ -40,6 +40,7 @@ class MollieKeyService {
             'mode' => $this->mode($stored),
             'profile' => $stored['profile'] ?? null,
             'activeLinks' => count($this->links->findByStatusInClub('active', $clubId)),
+            'openDonations' => count($this->donations?->findOpenByClub($clubId) ?? []),
         ];
     }
 
@@ -50,7 +51,7 @@ class MollieKeyService {
     /**
      * Stores the key once Mollie has accepted it; on any failure the previous key stays.
      *
-     * @return array{configured: bool, mode: ?string, profile: ?string, activeLinks: int}
+     * @return array{configured: bool, mode: ?string, profile: ?string, activeLinks: int, openDonations: int}
      * @throws ValidationException if it is not an API key or Mollie rejects it
      * @throws DependencyMissingException if Mollie cannot be asked
      */
@@ -103,7 +104,7 @@ class MollieKeyService {
     private function checkDonations(int $clubId): void {
         // without a stored key (after restoring a backup) entering one is the way to find out
         if ($this->keyFor($clubId) !== null && $this->donations?->hasOpen($clubId)) {
-            throw new ValidationException($this->l->t('A donation is still being paid. Please try again later.'));
+            throw new ValidationException($this->l->t('A donation is still being paid. Please try again later, or use “Discard” (“Club” tab) if the API key no longer works.'));
         }
     }
 

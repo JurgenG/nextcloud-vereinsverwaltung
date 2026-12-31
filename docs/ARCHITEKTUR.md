@@ -342,7 +342,10 @@ dort seine eigenen offenen Beiträge, mit demselben Link wie in der E-Mail. Stam
   (`donations_enabled`) und nur für aktive Mitglieder. Eine Spende ist kein Beitrag: Sie steht in einer eigenen Liste (Reiter „Finanzen“ und „Meine Daten“) und kommt weder
   in die Beitragsstatistik noch in Mahnlauf oder SEPA-Export. Sie läuft als einmalige Zahlung (`POST /v2/payments`), die von selbst
   verfällt; nicht abgeschlossene Versuche werden gelöscht. Mollie erfährt keinen Namen. Spendenbescheinigungen erstellt die App nicht.
-- Solange eine Spende noch bezahlt werden kann, lassen sich API-Schlüssel und Verein nicht entfernen.
+- Solange eine Spende noch bezahlt werden kann, lassen sich API-Schlüssel und Verein nicht entfernen. Ausweg, wenn der Schlüssel
+  fehlt oder bei Mollie widerrufen wurde: „Zahlungslinks verwerfen“ (siehe oben) verwirft auch solche Spenden
+  (`DonationService::discardOpen()`) und nennt ihre Mollie-Nummern. Bezahlte werden vorher verbucht; bei einem gültigen Schlüssel
+  oder einer Störung bei Mollie bleibt die Spende stehen, denn dann klärt sie sich von selbst.
 - Datenschutz: Mollie verarbeitet die Zahlungsdaten der Mitglieder; der Verein nennt das in seiner Datenschutzerklärung. Mollie
   berechnet Gebühren je Zahlung.
 

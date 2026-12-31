@@ -1386,7 +1386,13 @@ OC.L10N.register(
         "You have no unpaid fees.": "Je hebt geen openstaand lidgeld.",
         "renewed by the member": "verlengd door het lid",
         "{fee}: {amount}": "{fee}: {amount}",
-        "{fee}: {amount}, due on {date}": "{fee}: {amount}, te betalen tegen {date}"
+        "{fee}: {amount}, due on {date}": "{fee}: {amount}, te betalen tegen {date}",
+        "A donation is still being paid. Please try again later, or use “Discard” (“Club” tab) if the API key no longer works.": "Er wordt nog een gift betaald. Probeer het later opnieuw, of gebruik “Verwerpen” (tabblad “Vereniging”) als de API-sleutel niet meer werkt.",
+        "Unpaid donations are only dropped if the API key is missing or Mollie no longer accepts it.": "Onbetaalde giften worden alleen verworpen als de API-sleutel ontbreekt of Mollie hem niet meer aanvaardt.",
+        "Donations dropped, please check at Mollie whether they were paid: {ids}": "Giften verworpen, controleer bij Mollie of ze betaald zijn: {ids}",
+        "Unpaid donations: {count}": "Onbetaalde giften: {count}",
+        "Discard donations": "Giften verwerpen",
+        "unpaid donation discarded": "onbetaalde gift verworpen"
     },
     "nplurals=2; plural=(n != 1);"
 );

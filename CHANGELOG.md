@@ -9,6 +9,7 @@ Alle wichtigen Änderungen dieser App. Das Format folgt [Keep a Changelog](https
 ### ✨ Neu
 - **Mitgliedschaft selbst verlängern:** Hat der Verein einen Mollie-Zugang, bezahlen Mitglieder ihre offenen Beiträge unter „Meine Daten“ online. Ist nichts offen, legt „Mitgliedschaft verlängern“ den nächsten Beitrag an; bei einer vorzeitigen Verlängerung erscheint vorher eine Warnung. Der Beitragslauf berechnet ihn nicht noch einmal.
 - **Spenden:** Schaltet der Verein es im Reiter „Verein“ ein, können Mitglieder unter „Meine Daten“ online spenden. Spenden stehen in einer eigenen Liste im Reiter „Finanzen“, nicht bei den Beiträgen.
+- **Unbezahlte Spenden verwerfen:** Fehlt der Mollie-Schlüssel oder wurde er bei Mollie widerrufen, verwirft „Zahlungslinks verwerfen“ auch Spenden, deren Stand sich nicht mehr abfragen lässt, und nennt ihre Mollie-Nummern. Sonst ließen sich Schlüssel und Verein nicht mehr entfernen.
 
 ---
 

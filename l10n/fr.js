@@ -1386,7 +1386,13 @@ OC.L10N.register(
         "You have no unpaid fees.": "Vous n’avez aucune cotisation impayée.",
         "renewed by the member": "renouvelée par le membre",
         "{fee}: {amount}": "{fee} : {amount}",
-        "{fee}: {amount}, due on {date}": "{fee} : {amount}, à payer pour le {date}"
+        "{fee}: {amount}, due on {date}": "{fee} : {amount}, à payer pour le {date}",
+        "A donation is still being paid. Please try again later, or use “Discard” (“Club” tab) if the API key no longer works.": "Un don est encore en cours de paiement. Veuillez réessayer plus tard, ou utilisez « Abandonner » (onglet « Association ») si la clé API ne fonctionne plus.",
+        "Unpaid donations are only dropped if the API key is missing or Mollie no longer accepts it.": "Les dons non payés ne sont abandonnés que si la clé API manque ou si Mollie ne l’accepte plus.",
+        "Donations dropped, please check at Mollie whether they were paid: {ids}": "Dons abandonnés, vérifiez chez Mollie s’ils ont été payés : {ids}",
+        "Unpaid donations: {count}": "Dons non payés : {count}",
+        "Discard donations": "Abandonner les dons",
+        "unpaid donation discarded": "don non payé abandonné"
     },
     "nplurals=2; plural=(n > 1);"
 );

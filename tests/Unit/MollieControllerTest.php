@@ -19,7 +19,9 @@ class MollieControllerTest extends TestCase {
     private function controller(MollieKeyService $keys, mixed $apiKey = null, ?PaymentLinkService $links = null): MollieController {
         $request = $this->createMock(IRequest::class);
         $request->method('getParam')->willReturnCallback(fn (string $name, $default = null) => $name === 'apiKey' ? $apiKey ?? $default : $default);
-        return new MollieController('verein', $request, $keys, $links ?? $this->createMock(PaymentLinkService::class));
+        $donations = $this->createMock(\OCA\Verein\Service\DonationService::class);
+        $donations->method('discardOpen')->with(3)->willReturn(['tr_a']);
+        return new MollieController('verein', $request, $keys, $links ?? $this->createMock(PaymentLinkService::class), $donations);
     }
 
     /** Whoever manages the club sets its key, checked for the club in the address - no Nextcloud administrator needed. */
@@ -62,6 +64,7 @@ class MollieControllerTest extends TestCase {
 
         $this->assertSame('ok', $data['status']);
         $this->assertSame(['pl_a', 'pl_b'], $data['data']['stillPayable']);
+        $this->assertSame(['tr_a'], $data['data']['droppedDonations']);
         $this->assertSame(0, $data['data']['status']['activeLinks']);
     }
 }

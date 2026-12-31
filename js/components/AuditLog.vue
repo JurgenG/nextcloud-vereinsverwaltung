@@ -95,6 +95,7 @@ const ACTIONS = {
   sepa_notice: t('verein', 'advance notice of the direct debit sent'),
   payment_link: t('verein', 'payment links sent by email'),
   link_withdrawn: t('verein', 'payment link withdrawn'),
+  donation_discarded: t('verein', 'unpaid donation discarded'),
   links_discarded: t('verein', 'payment links discarded'),
   payment_received: t('verein', 'paid online'),
   renew: t('verein', 'renewed by the member'),
