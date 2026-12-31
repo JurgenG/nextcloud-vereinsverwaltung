@@ -212,13 +212,14 @@ if ($mode === 'run') {
     $donations->delete($donation);
     svc(MemberService::class)->remove($clubId, $payer->getId());
 
-    // Nextcloud account for a new member (no mail server here, so the email is reported as not sent)
+    // Nextcloud account for a new member (no mail server here: Nextcloud's null transport accepts the email and drops it)
+    svc(\OCP\IConfig::class)->setSystemValue('mail_smtpmode', 'null');
     svc(\OCP\IGroupManager::class)->createGroup('ci-members');
     $accounts = svc(\OCA\Verein\Service\MemberAccountService::class);
     $accounts->setGroup($clubId, 'ci-members');
     $newcomer = svc(MemberService::class)->create($clubId, ['name' => 'CI Neu', 'firstName' => 'Jörg', 'email' => 'neu@example.org']);
     $account = $accounts->provision($clubId, $newcomer, false);
-    check(str_contains((string)($account['message'] ?? ''), 'joerg.ci.neu'), 'account created: ' . json_encode($account));
+    check(($account['type'] ?? '') === 'success' && str_contains($account['message'], 'joerg.ci.neu'), 'account created: ' . json_encode($account));
     check(svc(\OCP\IGroupManager::class)->isInGroup('joerg.ci.neu', 'ci-members') && svc(MemberService::class)->find($clubId, $newcomer->getId())->getUserId() === 'joerg.ci.neu', 'account linked and in the group');
     $twin = svc(MemberService::class)->create($clubId, ['name' => 'CI Zwilling', 'email' => 'NEU@example.org']);
     check($accounts->provision($clubId, $twin, true)['type'] === 'warning' && svc(MemberService::class)->find($clubId, $twin->getId())->getUserId() === null, 'an account belongs to one person only');
