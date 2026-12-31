@@ -47,6 +47,7 @@ class MemberAccountServiceTest extends TestCase {
     private bool $linkFails = false;
     private bool $canAdd = true;
     private string $lostPasswordLink = '';
+    private string $generateUserId = 'no';
     private MemberAccountService $service;
 
     protected function setUp(): void {
@@ -96,6 +97,7 @@ class MemberAccountServiceTest extends TestCase {
         $url->method('linkToRouteAbsolute')->willReturnCallback(fn (string $route, array $p) => "https://cloud.example.org/$route/{$p['userId']}/{$p['token']}");
         $config = $this->createMock(IConfig::class);
         $config->method('getSystemValueString')->willReturnCallback(fn () => $this->lostPasswordLink);
+        $config->method('getAppValue')->willReturnCallback(fn (string $app, string $key, $default = '') => "$app/$key" === 'core/newUser.generateUserID' ? $this->generateUserId : $default);
         $audit = $this->createMock(AuditLogService::class);
         $audit->method('record')->willReturnCallback(function (...$a): void {
             $this->audit[] = $a;
@@ -174,6 +176,15 @@ class MemberAccountServiceTest extends TestCase {
 
     public static function unusable(): array {
         return [[''], ['nonsense']];
+    }
+
+    /** Nextcloud's own setting, stored as yes/no or as a boolean */
+    public function testRandomLoginNamesIfNextcloudIsSetUpThatWay(): void {
+        foreach (['yes' => 'random', '1' => 'random2', 'no' => 'kim.mustermann', '0' => 'kim.mustermann2'] as $setting => $expected) {
+            $this->generateUserId = (string)$setting;
+            $this->service->provision(1, $this->member(), false);
+            $this->assertSame($expected, $this->linked);
+        }
     }
 
     public function testAnExistingAccountIsLinkedOnlyByWhoeverManagesRoles(): void {
