@@ -127,7 +127,7 @@ const FIELDS = {
   roleId: t('verein', 'Role'), documentsPath: t('verein', 'Team folder'), calendarGroups: t('verein', 'Calendar groups'), addressBookGroups: t('verein', 'Address book groups'), addressBookFields: t('verein', 'Address book fields'), paidDate: t('verein', 'Paid on'),
   roleMapping: t('verein', 'Automatic permissions'),
   paymentId: t('verein', 'Payment'),
-  mollieKey: t('verein', 'Mollie API key')
+  mollieKey: t('verein', 'Mollie API key'), donationsEnabled: t('verein', 'Donations')
 }
 const DATE_FIELDS = ['joinDate', 'leaveDate', 'dueDate', 'paidDate', 'birthDate', 'mandateDate']
 
