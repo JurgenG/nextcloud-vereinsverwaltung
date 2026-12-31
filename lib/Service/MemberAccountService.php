@@ -32,6 +32,12 @@ use Psr\Log\LoggerInterface;
  * group the accounts join.
  */
 class MemberAccountService {
+    /** Added to an account name that is taken; harmless in every language of the app */
+    private const WORDS = ['amber', 'aurora', 'bamboo', 'basalt', 'cedar', 'cello', 'citrus', 'cobalt', 'comet', 'coral', 'cosmos', 'delta',
+        'fjord', 'galaxy', 'granit', 'horizon', 'indigo', 'jasmin', 'karma', 'koala', 'lagune', 'lotus', 'magnet', 'mango', 'melon', 'meteor',
+        'mosaik', 'nektar', 'nova', 'oasis', 'opal', 'orbit', 'panda', 'planet', 'polar', 'prisma', 'quartz', 'radar', 'robin', 'rubin',
+        'safari', 'safran', 'saturn', 'sierra', 'tango', 'topas', 'tulip', 'vanilla', 'violet', 'zenit'];
+
     private IL10N $l;
     private IL10N $doc;
 
@@ -177,19 +183,23 @@ The board
         return $group?->canAddUser() ? $group : null;
     }
 
-    /** first.last in plain ASCII, or random if Nextcloud is set up that way; with a number if it is taken */
+    /** first.last in plain ASCII, or random if Nextcloud is set up that way; with a random word if it is taken */
     private function freeUserId(Member $member): string {
         $name = strtr($member->getFirstName() . ' ' . $member->getName(), ['Ä' => 'Ae', 'Ö' => 'Oe', 'Ü' => 'Ue', 'ä' => 'ae', 'ö' => 'oe', 'ü' => 'ue', 'ß' => 'ss']);
         if (class_exists(\Transliterator::class)) {
             $name = \Transliterator::create('Any-Latin; Latin-ASCII')?->transliterate($name) ?: $name;
         }
-        $base = trim(substr(trim((string)preg_replace('/[^a-z0-9]+/', '.', strtolower($name)), '.'), 0, 50), '.') ?: 'member';
+        $base = trim(substr(trim((string)preg_replace('/[^a-z0-9]+/', '.', strtolower($name)), '.'), 0, 48), '.') ?: 'member';
         // Nextcloud's own setting for new accounts: other users can see account names
         if (filter_var($this->config->getAppValue('core', 'newUser.generateUserID', 'no'), FILTER_VALIDATE_BOOL)) {
             $base = $this->random->generate(10, ISecureRandom::CHAR_HUMAN_READABLE);
         }
-        for ($id = $base, $n = 2; $this->users->userExists($id); $n++) {
-            $id = $base . $n;
+        $words = self::WORDS;
+        shuffle($words);
+        for ($id = $base, $n = 0; $this->users->userExists($id); $n++) {
+            // every word taken: start again with a number behind it (64 characters are the most Nextcloud accepts)
+            $round = intdiv($n, count($words));
+            $id = $base . '.' . $words[$n % count($words)] . ($round ?: '');
         }
         return $id;
     }

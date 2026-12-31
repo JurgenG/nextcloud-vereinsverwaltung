@@ -59,7 +59,7 @@ demselben Benutzernamen die Rechte und „Meine Daten“ der früheren Person.
   ist immer ausgeschlossen, auch beim Verwenden. Stellt ein Nicht-Administrator eine Sicherung wieder her, bleibt die aktuelle Gruppe.
 - Gibt es schon genau ein Konto mit der E-Mail-Adresse, wird es nur verknüpft, wenn die anlegende Person „Rollen verwalten“ darf und
   das Konto noch niemandem gehört. Die Meldung nennt das Konto: Nextcloud prüft selbst eingetragene E-Mail-Adressen nicht.
-- Der Anmeldename ist `vorname.nachname`, bei Bedarf mit Nummer, oder zufällig, wenn Nextcloud so eingestellt ist
+- Der Anmeldename ist `vorname.nachname`; ist er vergeben, `vorname.nachname.zufallswort`. Er ist zufällig, wenn Nextcloud so eingestellt ist
   (`newUser.generateUserID`; andere Nutzer können Anmeldenamen sehen). Die Person bekommt eine E-Mail des Vereins (`ClubMailer`) mit einem
   7 Tage gültigen Link zum Setzen des Passworts (`IVerificationToken`, wie „Passwort vergessen“); niemand sonst sieht ein Passwort.
 - Das Konto entsteht erst, wenn das Mitglied gespeichert ist. Klappt es nicht, bleibt das Mitglied, und die Meldung nennt den Grund.

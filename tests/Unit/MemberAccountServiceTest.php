@@ -155,17 +155,25 @@ class MemberAccountServiceTest extends TestCase {
     public function testTheLoginNameIsPlainAsciiAndFree(string $first, string $name, string $expected): void {
         $this->users['taken.name'] = $this->user('taken.name');
         $this->service->provision(1, $this->member(first: $first, name: $name), false);
-        $this->assertSame($expected, $this->linked);
+        $this->assertMatchesRegularExpression("/^$expected$/", $this->linked);
     }
 
     public static function names(): array {
         return [
-            ['Jörg', 'Müller-Groß', 'joerg.mueller.gross'],
-            ['Zoë', "d'Été", 'zoe.d.ete'],
-            ['Taken', 'Name', 'taken.name2'],
+            ['Jörg', 'Müller-Groß', 'joerg\.mueller\.gross'],
+            ['Zoë', "d'Été", 'zoe\.d\.ete'],
+            ['Taken', 'Name', 'taken\.name\.[a-z]+'],
             ['', '***', 'member'],
             ['../..', 'admin/', 'admin'],
         ];
+    }
+
+    public function testManyPeopleWithTheSameLongNameStillGetAValidLoginName(): void {
+        for ($i = 0; $i < 100; $i++) {
+            $this->service->provision(1, $this->member(first: str_repeat('a', 40), name: str_repeat('b', 40)), false);
+            $this->assertLessThanOrEqual(64, strlen($this->linked), 'the most Nextcloud accepts');
+        }
+        $this->assertCount(100, $this->users);
     }
 
     /** @dataProvider unusable */
@@ -180,10 +188,10 @@ class MemberAccountServiceTest extends TestCase {
 
     /** Nextcloud's own setting, stored as yes/no or as a boolean */
     public function testRandomLoginNamesIfNextcloudIsSetUpThatWay(): void {
-        foreach (['yes' => 'random', '1' => 'random2', 'no' => 'kim.mustermann', '0' => 'kim.mustermann2'] as $setting => $expected) {
+        foreach (['yes' => 'random', '1' => 'random\.[a-z]+', 'no' => 'kim\.mustermann', '0' => 'kim\.mustermann\.[a-z]+'] as $setting => $expected) {
             $this->generateUserId = (string)$setting;
             $this->service->provision(1, $this->member(), false);
-            $this->assertSame($expected, $this->linked);
+            $this->assertMatchesRegularExpression("/^$expected$/", $this->linked);
         }
     }
 
