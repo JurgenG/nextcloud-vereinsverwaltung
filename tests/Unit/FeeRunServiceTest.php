@@ -61,6 +61,15 @@ class FeeRunServiceTest extends TestCase {
         $this->rates->method('findByClub')->willReturnCallback(fn () => $this->rateList);
         $this->members->method('findByClub')->willReturnCallback(fn () => $this->memberList);
         $this->fees->method('findByClub')->willReturnCallback(fn () => $this->existingFees);
+        $this->members->method('findInClub')->willReturnCallback(function (int $id): Member {
+            foreach ($this->memberList as $member) {
+                if ($member->getId() === $id) {
+                    return $member;
+                }
+            }
+            throw new \OCP\AppFramework\Db\DoesNotExistException('');
+        });
+        $this->fees->method('findByMember')->willReturnCallback(fn (int $id) => array_values(array_filter($this->existingFees, fn (Fee $f) => $f->getMemberId() === $id)));
 
         $this->service = new FeeRunService($this->rates, $this->members, $this->fees, $clubs, $this->db, l10n: SourceL10n::fromAppLanguage('de'), groups: $groups, groupPeriods: $periods);
     }
@@ -94,6 +103,7 @@ class FeeRunServiceTest extends TestCase {
 
     private function existingFee(int $memberId, string $period, string $status = 'open'): void {
         $f = new Fee();
+        $f->setClubId(self::CLUB);
         $f->setMemberId($memberId);
         $f->setPeriod($period);
         $f->setStatus($status);
@@ -1094,6 +1104,7 @@ class FeeRunServiceTest extends TestCase {
         $this->member(1, 'Erika', 'Mustermann');
         $manual = function (string $due, string $status): void {
             $f = new Fee();
+            $f->setClubId(self::CLUB);
             $f->setMemberId(1);
             $f->setDueDate($due . ' 00:00:00');
             $f->setStatus($status);
@@ -1149,5 +1160,65 @@ class FeeRunServiceTest extends TestCase {
         $this->db->expects($this->once())->method('rollBack');
         $this->expectException(ValidationException::class);
         $this->on('2026-12-25')->renew(self::CLUB, 1, '2026', 1.0);
+    }
+
+    /** "My data" asks for the renewal on every visit: it must not read all fees and members of the club. */
+    public function testRenewalReadsOnlyTheMembersOwnRows(): void {
+        $this->rate(1, 'Erwachsene', 60.0, true);
+        $this->member(1, 'Erika', 'Mustermann');
+        $this->member(2, 'Max', 'Muster');
+        $this->existingFee(1, '2026', 'paid');
+        $members = $this->createMock(MemberMapper::class);
+        $members->method('findInClub')->willReturnCallback(fn (int $id) => $this->memberList[$id - 1]);
+        $members->expects($this->never())->method('findByClub');
+        $fees = $this->createMock(FeeMapper::class);
+        $fees->method('findByMember')->willReturnCallback(fn (int $id) => array_values(array_filter($this->existingFees, fn (Fee $f) => $f->getMemberId() === $id)));
+        $fees->expects($this->never())->method('findByClub');
+        $clock = $this->createMock(\OCA\Verein\Service\Clock::class);
+        $clock->method('today')->willReturn('2026-12-25');
+        $service = new FeeRunService($this->rates, $members, $fees, $this->clubs, $this->db, l10n: SourceL10n::fromAppLanguage('de'), clock: $clock);
+
+        $this->assertSame('2027', $service->renewal(self::CLUB, 1)['period']);
+        $this->assertSame('2026', $service->renewal(self::CLUB, 2)['period'], 'the other member has no fee yet');
+    }
+
+    public function testRenewalForSomeoneWhoIsNoMemberOfTheClubOffersNothing(): void {
+        $this->rate(1, 'Erwachsene', 60.0, true);
+        $this->assertNull($this->on('2026-12-25')->renewal(self::CLUB, 99));
+    }
+
+    /** A fee of a person in another club does not count for this club. */
+    public function testRenewalIgnoresTheFeesOfAnotherClub(): void {
+        $this->rate(1, 'Erwachsene', 60.0, true);
+        $this->member(1, 'Erika', 'Mustermann');
+        $this->existingFee(1, '2026', 'paid');
+        $this->existingFees[0]->setClubId(self::CLUB + 1);
+        $this->assertSame('2026', $this->on('2026-12-25')->renewal(self::CLUB, 1)['period']);
+    }
+
+    /** The fee is stored with its text: in the language of the club's fee runs, not of the member who renews. */
+    public function testTheRenewedFeeSpeaksTheClubsLanguageNotTheMembers(): void {
+        $this->rate(1, 'Erwachsene', 60.0, true);
+        $this->member(1, 'Erika', 'Mustermann');
+        $documents = $this->createMock(\OCA\Verein\L10n\DocumentL10n::class);
+        $documents->method('get')->willReturn(SourceL10n::fromAppLanguage('en'));
+        $documents->method('forClub')->with(self::CLUB)->willReturn(SourceL10n::fromAppLanguage('de'));
+        $clock = $this->createMock(\OCA\Verein\Service\Clock::class);
+        $clock->method('today')->willReturn('2026-12-25');
+        $service = new FeeRunService($this->rates, $this->members, $this->fees, $this->clubs, $this->db, l10n: SourceL10n::fromAppLanguage('en'), documentL10n: $documents, clock: $clock);
+
+        $this->assertSame('Mitgliedsbeitrag 2026', $service->renewal(self::CLUB, 1)['description']);
+        $this->assertSame('Membership fee 2026', $service->plan(self::CLUB, 2026, '2026-03-31')['included'][0]['description'], 'a fee run is still written in its author\'s language');
+    }
+
+    public function testAFeeRunRemembersItsLanguageForTheClub(): void {
+        $this->rate(1, 'Erwachsene', 60.0, true);
+        $this->member(1, 'Erika', 'Mustermann');
+        $documents = $this->createMock(\OCA\Verein\L10n\DocumentL10n::class);
+        $documents->method('get')->willReturn(SourceL10n::fromAppLanguage('de'));
+        $documents->expects($this->once())->method('remember')->with(self::CLUB);
+        $this->fees->method('insert')->willReturnArgument(0);
+        $service = new FeeRunService($this->rates, $this->members, $this->fees, $this->clubs, $this->db, l10n: SourceL10n::fromAppLanguage('de'), documentL10n: $documents);
+        $service->run(self::CLUB, 2026, '2026-03-31');
     }
 }

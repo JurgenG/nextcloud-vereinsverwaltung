@@ -220,7 +220,8 @@ Runtime dependency: TCPDF (`composer install --no-dev`) is only needed for the P
     `l10n: SourceL10n::fromAppLanguage('de')` so they keep asserting the German texts. Messages go out in the requesting
     user's language; `occ` output stays English. Documents (PDF exports, dunning letters, the SEPA remittance text, a stored
     default fee description) use `L10n\DocumentL10n`: the instance language if `default_language`/`force_language` is set,
-    otherwise the creating user's - never Nextcloud's bare English fallback. `l10n/` must be deployed and is part of the
+    otherwise the creating user's - never Nextcloud's bare English fallback. A fee a member creates for themselves (renewing)
+    is written in the language of the club's last fee run (`DocumentL10n::forClub()`/`remember()`), not the member's. `l10n/` must be deployed and is part of the
     release archive.
 
 22. **Mollie key (`MollieKeyService`)**: one per club, set with `verein.club.manage`, never instance-wide and no fallback to another club's.

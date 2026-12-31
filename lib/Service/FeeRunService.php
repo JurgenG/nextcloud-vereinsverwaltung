@@ -18,6 +18,7 @@ use OCA\Verein\Db\FeeRateMapper;
 use OCA\Verein\Db\Member;
 use OCA\Verein\Db\MemberMapper;
 use OCA\Verein\Exception\ValidationException;
+use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IDBConnection;
 use OCA\Verein\L10n\SourceL10n;
 use OCP\IL10N;
@@ -60,7 +61,7 @@ class FeeRunService {
         private IDBConnection $db,
         private ?AuditLogService $auditLog = null,
         ?IL10N $l10n = null,
-        ?DocumentL10n $documentL10n = null,
+        private ?DocumentL10n $documentL10n = null,
         private ?ClubGroupMapper $groups = null,
         private ?ClubGroupMemberMapper $groupPeriods = null,
         private ?Clock $clock = null
@@ -111,7 +112,7 @@ class FeeRunService {
         $billedMonths = [];
         $groupBilled = [];
         $joinFeeBilled = [];
-        foreach ($this->fees->findByClub($clubId) as $fee) {
+        foreach ($this->feesOf($clubId, $onlyMemberId) as $fee) {
             if ($fee->getPeriod() === FeePeriod::JOIN && $fee->getStatus() !== 'cancelled') {
                 $joinFeeBilled[$fee->getMemberId()] = true;
             }
@@ -129,10 +130,7 @@ class FeeRunService {
 
         [$linkedGroups, $groupStays] = $this->groupFeeSetup($clubId, $ratesById);
 
-        $members = $this->members->findByClub($clubId);
-        if ($onlyMemberId !== null) {
-            $members = array_values(array_filter($members, fn ($m) => $m->getId() === $onlyMemberId));
-        }
+        $members = $onlyMemberId === null ? $this->members->findByClub($clubId) : $this->memberOf($clubId, $onlyMemberId);
         usort($members, fn ($a, $b) => strcasecmp($a->getName() . $a->getFirstName(), $b->getName() . $b->getFirstName()));
 
         $included = [];
@@ -298,6 +296,7 @@ class FeeRunService {
             $this->db->rollBack();
             throw $e;
         }
+        $this->documentL10n?->remember($clubId);
 
         $plan['created'] = count($plan['included']);
         $this->auditLog?->record($clubId, 'fee_run', 0, 'create', [
@@ -309,6 +308,28 @@ class FeeRunService {
             'prorata' => $prorata,
         ]);
         return $plan;
+    }
+
+    /**
+     * The fees plan() has to look at: one member's when it plans for one member (the "My data" page asks for that on
+     * every visit, so it must not read a whole club's fees), otherwise the club's.
+     *
+     * @return Fee[]
+     */
+    private function feesOf(int $clubId, ?int $memberId): array {
+        if ($memberId === null) {
+            return $this->fees->findByClub($clubId);
+        }
+        return array_values(array_filter($this->fees->findByMember($memberId), fn (Fee $f) => $f->getClubId() === $clubId));
+    }
+
+    /** @return Member[] the member as a member of this club, none if the person does not belong to it */
+    private function memberOf(int $clubId, int $memberId): array {
+        try {
+            return [$this->members->findInClub($memberId, $clubId)];
+        } catch (DoesNotExistException) {
+            return [];
+        }
     }
 
     private function insertFee(int $clubId, array $entry, string $dueDate): Fee {
@@ -339,10 +360,7 @@ class FeeRunService {
             $ratesById[$rate->getId()] = $rate;
             $default = $rate->getIsDefault() ? $rate : $default;
         }
-        $member = null;
-        foreach ($this->members->findByClub($clubId) as $candidate) {
-            $member = $candidate->getId() === $memberId ? $candidate : $member;
-        }
+        $member = $this->memberOf($clubId, $memberId)[0] ?? null;
         $rate = $this->rateFor($member?->getMembership()?->getFeeRateId(), $ratesById, $default);
         $today = Clock::todayOf($this->clock);
         $join = (string)$member?->getJoinDate();
@@ -366,13 +384,21 @@ class FeeRunService {
     private function renewalFee(int $clubId, int $memberId, int $year, array $period, string $dueDate): ?array {
         // a fee entered by hand has no period: count it for the period it is due in, or the member would pay twice
         [$from, $to] = [sprintf('%d-%02d-01', $year, $period['firstMonth']), sprintf('%d-%02d-31', $year, $period['lastMonth'])];
-        foreach ($this->fees->findByClub($clubId) as $fee) {
+        foreach ($this->feesOf($clubId, $memberId) as $fee) {
             $due = substr((string)$fee->getDueDate(), 0, 10);
             if ($fee->getMemberId() === $memberId && $fee->getPeriod() === null && $fee->getStatus() !== 'cancelled' && $due >= $from && $due <= $to) {
                 return null;
             }
         }
-        foreach ($this->plan($clubId, $year, $dueDate, month: $period['firstMonth'], onlyMemberId: $memberId)['included'] as $entry) {
+        // the description is stored with the fee: in the club's language, not the member's
+        $doc = $this->doc;
+        $this->doc = $this->documentL10n?->forClub($clubId) ?? $doc;
+        try {
+            $planned = $this->plan($clubId, $year, $dueDate, month: $period['firstMonth'], onlyMemberId: $memberId)['included'];
+        } finally {
+            $this->doc = $doc;
+        }
+        foreach ($planned as $entry) {
             if ($entry['period'] === $period['key'] && !isset($entry['groupId'])) {
                 return ['period' => $entry['period'], 'amount' => $entry['amount'], 'dueDate' => $dueDate, 'description' => $entry['description']];
             }
