@@ -152,6 +152,8 @@ Alle Adressen liegen unter `/index.php/apps/verein`. Anfragen brauchen eine ange
 | POST | `/groups` | `verein.member.manage` |
 | PUT | `/groups/{id}` | `verein.member.manage` |
 | DELETE | `/groups/{id}` | `verein.member.manage` |
+| GET | `/groups/nextcloud` | `verein.club.manage` |
+| PUT | `/groups/{id}/nextcloud` | `verein.club.manage` |
 | GET | `/groups/{id}/members` | `verein.member.view` |
 | POST | `/groups/{id}/members` | `verein.member.manage` |
 | PUT | `/group-members/{periodId}` | `verein.member.manage` |

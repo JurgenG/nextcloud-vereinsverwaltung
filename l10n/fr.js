@@ -1417,7 +1417,24 @@ OC.L10N.register(
         "Nextcloud group for new accounts": "Groupe Nextcloud pour les nouveaux comptes",
         "e.g. members": "p. ex. membres",
         "Group: {name}. Only a Nextcloud administrator can change this.": "Groupe : {name}. Seul un administrateur Nextcloud peut le modifier.",
-        "Group for new accounts saved": "Groupe pour les nouveaux comptes enregistré"
+        "Group for new accounts saved": "Groupe pour les nouveaux comptes enregistré",
+        "This Nextcloud group does not exist or you cannot connect it": "Ce groupe Nextcloud n’existe pas ou vous ne pouvez pas le connecter",
+        "Nextcloud could not create the group": "Nextcloud n’a pas pu créer le groupe",
+        "Nextcloud group": "Groupe Nextcloud",
+        "Nextcloud group for “{name}”": "Groupe Nextcloud pour « {name} »",
+        "Current members with a linked Nextcloud account are added to the Nextcloud group and get access to everything shared with it. They are removed when they leave. People added in Nextcloud by hand stay. Whoever may manage the members of this group then decides who gets in.": "Les membres actuels ayant un compte Nextcloud lié sont ajoutés au groupe Nextcloud et ont accès à tout ce qui est partagé avec lui. Ils en sont retirés lorsqu’ils partent. Les personnes ajoutées manuellement dans Nextcloud restent. Quiconque peut gérer les membres de ce groupe décide alors qui y entre.",
+        "Connect": "Connecter",
+        "Disconnect": "Déconnecter",
+        "Connect Nextcloud group": "Connecter un groupe Nextcloud",
+        "Disconnect Nextcloud group": "Déconnecter le groupe Nextcloud",
+        "Create a new Nextcloud group": "Créer un nouveau groupe Nextcloud",
+        "Nextcloud group connected": "Groupe Nextcloud connecté",
+        "Everyone added automatically is removed from “{name}” and loses access to what is shared with it. The Nextcloud group itself stays. Only its group administrator or a Nextcloud administrator can connect it again.": "Toutes les personnes ajoutées automatiquement sont retirées de « {name} » et perdent l’accès à ce qui est partagé avec lui. Le groupe Nextcloud lui-même reste. Seul son administrateur de groupe ou un administrateur Nextcloud peut le reconnecter.",
+        "_%n member has no linked Nextcloud account and is not in the Nextcloud group._::_%n members have no linked Nextcloud account and are not in the Nextcloud group._": [
+            "%n membre n’a pas de compte Nextcloud lié et n’est pas dans le groupe Nextcloud.",
+            "%n membres n’ont pas de compte Nextcloud lié et ne sont pas dans le groupe Nextcloud."
+        ],
+        "Everyone added automatically is removed from the Nextcloud group “{name}” and loses access to what is shared with it.": "Toutes les personnes ajoutées automatiquement sont retirées du groupe Nextcloud « {name} » et perdent l’accès à ce qui est partagé avec lui."
     },
     "nplurals=2; plural=(n > 1);"
 );

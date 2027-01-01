@@ -1417,7 +1417,24 @@ OC.L10N.register(
         "Nextcloud group for new accounts": "Nextcloud-groep voor nieuwe accounts",
         "e.g. members": "bv. leden",
         "Group: {name}. Only a Nextcloud administrator can change this.": "Groep: {name}. Alleen een Nextcloud-beheerder kan dit wijzigen.",
-        "Group for new accounts saved": "Groep voor nieuwe accounts opgeslagen"
+        "Group for new accounts saved": "Groep voor nieuwe accounts opgeslagen",
+        "This Nextcloud group does not exist or you cannot connect it": "Deze Nextcloud-groep bestaat niet of je kunt ze niet koppelen",
+        "Nextcloud could not create the group": "Nextcloud kon de groep niet aanmaken",
+        "Nextcloud group": "Nextcloud-groep",
+        "Nextcloud group for “{name}”": "Nextcloud-groep voor “{name}”",
+        "Current members with a linked Nextcloud account are added to the Nextcloud group and get access to everything shared with it. They are removed when they leave. People added in Nextcloud by hand stay. Whoever may manage the members of this group then decides who gets in.": "Huidige leden met een gekoppeld Nextcloud-account worden aan de Nextcloud-groep toegevoegd en krijgen toegang tot alles wat ermee gedeeld is. Ze worden verwijderd zodra ze vertrekken. Wie in Nextcloud handmatig is toegevoegd, blijft. Wie de leden van deze groep mag beheren, beslist dan wie erbij komt.",
+        "Connect": "Koppelen",
+        "Disconnect": "Ontkoppelen",
+        "Connect Nextcloud group": "Nextcloud-groep koppelen",
+        "Disconnect Nextcloud group": "Nextcloud-groep ontkoppelen",
+        "Create a new Nextcloud group": "Nieuwe Nextcloud-groep aanmaken",
+        "Nextcloud group connected": "Nextcloud-groep gekoppeld",
+        "Everyone added automatically is removed from “{name}” and loses access to what is shared with it. The Nextcloud group itself stays. Only its group administrator or a Nextcloud administrator can connect it again.": "Iedereen die automatisch is toegevoegd, wordt uit “{name}” verwijderd en verliest de toegang tot wat ermee gedeeld is. De Nextcloud-groep zelf blijft. Alleen de groepsbeheerder ervan of een Nextcloud-beheerder kan ze opnieuw koppelen.",
+        "_%n member has no linked Nextcloud account and is not in the Nextcloud group._::_%n members have no linked Nextcloud account and are not in the Nextcloud group._": [
+            "%n lid heeft geen gekoppeld Nextcloud-account en zit niet in de Nextcloud-groep.",
+            "%n leden hebben geen gekoppeld Nextcloud-account en zitten niet in de Nextcloud-groep."
+        ],
+        "Everyone added automatically is removed from the Nextcloud group “{name}” and loses access to what is shared with it.": "Iedereen die automatisch is toegevoegd, wordt uit de Nextcloud-groep “{name}” verwijderd en verliest de toegang tot wat ermee gedeeld is."
     },
     "nplurals=2; plural=(n != 1);"
 );

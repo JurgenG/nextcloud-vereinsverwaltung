@@ -128,7 +128,7 @@ const FIELDS = {
   roleId: t('verein', 'Role'), documentsPath: t('verein', 'Team folder'), calendarGroups: t('verein', 'Calendar groups'), addressBookGroups: t('verein', 'Address book groups'), addressBookFields: t('verein', 'Address book fields'), paidDate: t('verein', 'Paid on'),
   roleMapping: t('verein', 'Automatic permissions'),
   paymentId: t('verein', 'Payment'),
-  mollieKey: t('verein', 'Mollie API key'), donationsEnabled: t('verein', 'Donations'), accountGroup: t('verein', 'Group for new accounts')
+  mollieKey: t('verein', 'Mollie API key'), donationsEnabled: t('verein', 'Donations'), accountGroup: t('verein', 'Group for new accounts'), ncGroup: t('verein', 'Nextcloud group')
 }
 const DATE_FIELDS = ['joinDate', 'leaveDate', 'dueDate', 'paidDate', 'birthDate', 'mandateDate']
 

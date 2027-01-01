@@ -91,6 +91,8 @@ return [
         ['name' => 'clubGroup#create', 'url' => '/groups', 'verb' => 'POST'],
         ['name' => 'clubGroup#update', 'url' => '/groups/{id}', 'verb' => 'PUT'],
         ['name' => 'clubGroup#destroy', 'url' => '/groups/{id}', 'verb' => 'DELETE'],
+        ['name' => 'clubGroup#nextcloudGroups', 'url' => '/groups/nextcloud', 'verb' => 'GET'],
+        ['name' => 'clubGroup#connect', 'url' => '/groups/{id}/nextcloud', 'verb' => 'PUT'],
         ['name' => 'clubGroup#members', 'url' => '/groups/{id}/members', 'verb' => 'GET'],
         ['name' => 'clubGroup#addMember', 'url' => '/groups/{id}/members', 'verb' => 'POST'],
         ['name' => 'clubGroup#updateMember', 'url' => '/group-members/{periodId}', 'verb' => 'PUT'],

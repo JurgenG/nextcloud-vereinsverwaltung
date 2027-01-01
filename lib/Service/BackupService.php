@@ -56,6 +56,8 @@ class BackupService {
      * Who may do what and the trace of what happened. A restore by someone who is not a Nextcloud administrator keeps
      * these as they are, so the permission to restore cannot be used to hand out roles or to wipe the audit log.
      */
+    /** Describe the running Nextcloud, not the clubs: never part of a backup, untouched by a restore. */
+    public const LIVE_TABLES = ['verein_nc_access'];
     public const ADMIN_ONLY_TABLES = ['verein_roles', 'verein_user_roles', 'verein_audit_log'];
 
     public const OPTIONAL_TABLES = ['verein_audit_log', 'verein_groups', 'verein_group_members', 'verein_custom_fields', 'verein_custom_values', 'verein_custom_sections', 'verein_sepa_runs', 'verein_member_photos', 'verein_payment_links', 'verein_donations'];
@@ -352,6 +354,9 @@ class BackupService {
             }
             if (!$includeAdminTables) {
                 $backup['tables']['verein_clubs'] = self::keepAccountGroups($backup['tables']['verein_clubs'] ?? [], $clubs);
+                if (isset($backup['tables']['verein_groups'])) {
+                    $backup['tables']['verein_groups'] = self::keepNextcloudGroups($backup['tables']['verein_groups'], $this->dumpTable('verein_groups'));
+                }
             }
             foreach ($present as $table) {
                 $qb = $this->db->getQueryBuilder();
@@ -392,6 +397,23 @@ class BackupService {
     public static function keepAccountGroups(array $restored, array $current): array {
         $groups = array_column($current, 'account_group', 'id');
         return array_map(fn (array $club) => ['account_group' => $groups[$club['id'] ?? 0] ?? null] + $club, $restored);
+    }
+
+    /**
+     * Same for connected Nextcloud groups: whoever is not an administrator cannot connect any group they like with a backup.
+     * Only the same group (id, club and name) keeps its connection.
+     *
+     * @param array<int, array<string, mixed>> $restored
+     * @param array<int, array<string, mixed>> $current
+     * @return array<int, array<string, mixed>>
+     */
+    public static function keepNextcloudGroups(array $restored, array $current): array {
+        $key = fn (array $g) => json_encode([(int)($g['id'] ?? 0), (int)($g['club_id'] ?? 0), (string)($g['name'] ?? '')]);
+        $groups = [];
+        foreach ($current as $group) {
+            $groups[$key($group)] = $group['nc_group'] ?? null;
+        }
+        return array_map(fn (array $group) => ['nc_group' => $groups[$key($group)] ?? null] + $group, $restored);
     }
 
     private function insertRow(string $table, array $row): void {
