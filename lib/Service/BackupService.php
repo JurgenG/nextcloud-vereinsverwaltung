@@ -51,15 +51,16 @@ class BackupService {
         'verein_donations',
     ];
 
-    /** Tables that older backups do not contain; restoring such a backup leaves them untouched. */
+    /** Describe the running Nextcloud, not the clubs: never part of a backup, untouched by a restore. */
+    public const LIVE_TABLES = ['verein_nc_access'];
+
     /**
      * Who may do what and the trace of what happened. A restore by someone who is not a Nextcloud administrator keeps
      * these as they are, so the permission to restore cannot be used to hand out roles or to wipe the audit log.
      */
-    /** Describe the running Nextcloud, not the clubs: never part of a backup, untouched by a restore. */
-    public const LIVE_TABLES = ['verein_nc_access'];
     public const ADMIN_ONLY_TABLES = ['verein_roles', 'verein_user_roles', 'verein_audit_log'];
 
+    /** Tables that older backups do not contain; restoring such a backup leaves them untouched. */
     public const OPTIONAL_TABLES = ['verein_audit_log', 'verein_groups', 'verein_group_members', 'verein_custom_fields', 'verein_custom_values', 'verein_custom_sections', 'verein_sepa_runs', 'verein_member_photos', 'verein_payment_links', 'verein_donations'];
 
     /** Backups older than this are removed. */
