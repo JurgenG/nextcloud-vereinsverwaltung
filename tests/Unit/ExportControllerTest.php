@@ -32,6 +32,7 @@ class ExportControllerTest extends TestCase {
         // the response itself cannot be built with the OCP stubs (MemberControllerClubScopeTest)
         $csv = $this->createMock(CsvExporter::class);
         $csv->expects($this->once())->method('formatFees')->with([$fee], [7 => 'Max Mustermann'])->willReturn(['headers' => [], 'data' => []]);
+        $csv->method('export')->willReturn(['content' => '', 'filename' => 'x.csv', 'mimeType' => 'text/csv']);
         $pdf = $this->createMock(PdfExporter::class);
         $pdf->expects($this->once())->method('exportFees')->with([$fee], [7 => 'Max Mustermann'])->willReturn(['content' => '', 'filename' => 'x.pdf', 'mimeType' => 'application/pdf']);
 
